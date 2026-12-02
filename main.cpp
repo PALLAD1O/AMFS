@@ -1,0 +1,323 @@
+﻿/* Разработка автоматизированной системы для организации работы по купле-продаже медиафайлов */
+/* Общие требования. Целью курсового проекта является проектирование объектной модели и ее программная реализация на языке C++. При разработке объектной модели
+требуется определить ее составные части, установить и спроектировать корректные связи между ними. В результате выполнения проекта должна быть оформлена пояснительная
+записка в соответствии со Стандартом предприятия БГУИР (https://www.bsuir.by/m/12_100229_1_185586.pdf).
+Разработанный курсовой проект должен быть представлен в виде консольного приложения. В рамках работы над курсовым проектом обязательно должны быть реализованы
+следующие задачи:
+1) Разработать пользовательское меню, включающее следующие опции:
+­	разделение ролей, авторизация пользователей, хранение пароля в зашифрованном виде;
+	просмотр, добавление, редактирование и удаление записей;
+­	поиск, сортировка и фильтрация записей;
+­	реализация заказа (вывод данных в виде отчёта);
+­	другие опции в зависимости от специфики автоматизируемой задачи.
+2) Хранить исходную и итоговую информацию в текстовых или/и бинарных файлах. Для  хранения данных в оперативной памяти использовать контейнеры библиотеки С++ STL
+(Standard Template Library).
+3) Использовать в программе следующие программные конструкции:
+­	базовые принципы объектно-ориентированного программирования (инкапсуляция, наследование, полиморфизм);
+­	минимум 3 уровня наследования;
+­	минимум один абстрактный класс;
+­	передачу параметров по ссылке и по значению;
+­	встроенные, пользовательские, дружественные, виртуальные функции;
+­	пространства имён (встроенные и собственные);
+­	обработку ошибок (средствами языка С++), собственные классы исключений;
+­	перегрузку методов и операторов, переопределение методов;
+­	шаблоны классов и методов;
+­	статические методы и поля;
+­	динамическое выделение памяти в пользовательских классах;
+­	умные указателей (smart pointers) языка С++;
+­	потоки ввода/вывода С++, перегрузку операторов ввода/вывода для пользовательских классов, контроль ошибок при работе с потоками ввода/вывода;
+­	паттерны проектирования объектно-ориентированных программ.
+Требования к программному обеспечению:
+­	операционная система Windows 10 и выше, macOS 12 и выше;
+­	интерфейс программы и данные должны быть представлены на русском или белорусском языках;
+­	приложение должно запускаться без использования интегрированных средств разработки.
+*/
+#include <iostream>
+#include <fstream>
+#include <filesystem>
+#include <string>
+#include <vector>
+#include <memory>
+#include <conio.h>
+#include <windows.h>
+#include "Enums.h"
+#include "User.h"
+#include "Admin.h"
+#include "Catalog.h"
+#include "Purchase.h"
+#include "MediaFileFabric.h"
+//#include "StockImage.h"
+//#include "StockAudio.h"
+//#include "StockVideo.h"
+//#include "ExclusiveImage.h"
+//#include "ExclusiveAudio.h"
+//#include "ExclusiveVideo.h"
+using namespace std;
+void wait() {
+	char ch;
+	cout << "Нажмите любую клавишу для продолжения...\n";
+	ch = _getch();
+}
+string cinPassword() {
+	string cin_password;
+	char ch;
+	while ((ch = _getch()) != 13) {
+		if (ch == 8) {
+			if (!cin_password.empty()) {
+				cin_password.pop_back();
+				cout << "\b \b";
+			}
+		} else {
+			cin_password += ch;
+			cout << '*';
+		}
+	}
+	cout << "\n";
+	return cin_password;
+}
+static int mainMenu() {
+	int sw;
+	cout << "Выберите вариант входа в приложение:\n";
+	cout << "\t1. Вход в систему для администратора.\n";
+	cout << "\t2. Вход в систему для пользователя.\n";
+	cout << "\t0. Завершение работы.\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> sw) || sw < 0 || sw > 2 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	return sw;
+}
+static int logInOrSignUp() {
+	int sw;
+	cout << "\t1. Войти.\n";
+	cout << "\t2. Зарегистрироваться.\n";
+	cout << "\t0. Назад.\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> sw) || sw < 0 || sw > 2 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	return sw;
+}
+static int mediaFileTypeMenu() {
+	int sw;
+	cout << "Выберите тип медиафайла:\n";
+	cout << "\t1. Фото.\n";
+	cout << "\t2. Аудио.\n";
+	cout << "\t3. Видео.\n";
+	cout << "\t0. Отмена.\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> sw) || sw < 0 || sw > 3 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	return sw;
+}
+/* Проверить */static int licenseTypeMenu() {
+	int sw;
+	cout << "Выберите тип лицензии:\n";
+	cout << "\t1. Стоковая.\n";
+	cout << "\t2. Эксклюзивная.\n";
+	cout << "\t0. Назад.\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> sw) || sw < 0 || sw > 2 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	return sw;
+}
+static int administratorMenu(const shared_ptr<Admin>& currentAdmin) {
+	int sw;
+	cout << "\t\t\t\t\tАккаунт администратора: " << currentAdmin->getLogin() << "\n\n";
+	cout << "Меню:\n";
+	cout << "\t1. Мой профиль.\n";
+	cout << "\t2. Файлы, ожидающие модерации.\n";
+	cout << "\t3. Модерация файлов.\n";
+	cout << "\t4. Управление пользователями.\n";
+	cout << "\t0. Выход из аккаунта.\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> sw) || sw < 0 || sw > 4 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	return sw;
+}
+static int userMenu(const shared_ptr<User>& currentUser) {
+	int sw;
+	cout << "\t\t\t\t\tАккаунт пользователя: " << currentUser->getLogin() << "\n\n";
+	cout << "Меню:\n";
+	cout << "\t1. Мой профиль.\n";
+	cout << "\t2. Загрузить файл.\n";
+	cout << "\t3. Приобрести файл.\n";
+	cout << "\t4. Посмотреть файлы в открытом доступе.\n";
+	cout << "\t0. Выход из аккаунта пользователя.\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> sw) || sw < 0 || sw > 4 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	return sw;
+}
+static int myProfileMenu() {
+	int sw;
+	/* Вывод основных данных пользователя (логин, запиканный пароль, у администратора количество отмодерированных файлов и т.д.) */
+	cout << "Меню:\n";
+	cout << "\t1. Сменить логин.\n";
+	cout << "\t2. Сменить пароль.\n";
+	cout << "\t3. Условия пользования.\n";
+	cout << "\t0. Выход из аккаунта пользователя.\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> sw) || sw < 0 || sw > 3 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	return sw;
+}
+static int viewMenu() {
+	int sw;
+	cout << "Меню просмотра:\n";
+	cout << "\t1. Все файлы.\n";
+	cout << "\t2. Сортировать файлы.\n";
+	cout << "\t3. Найти файлы.\n";
+	cout << "\t4. Сортировать файлы.\n";
+	cout << "\t5. Фильтровать файлы.\n";
+	cout << "\t0. Выход в меню.\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> sw) || sw < 0 || sw > 5 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	return sw;
+}
+int main() {
+	SetConsoleCP(1251);
+	SetConsoleOutputCP(1251);
+	/* Строки со всеми файлами */
+	filesystem::path directory = "C:\\AMFS";
+	filesystem::path fkeyname = "C:\\AMFS\\key.dat";
+	filesystem::path fadminsname = "C:\\AMFS\\admins.dat";
+	filesystem::path fusersname = "C:\\AMFS\\users.dat";
+	/* Создание папки с системными файлами и файла с ключом доступа */
+	if (!(filesystem::exists(directory))) {
+		filesystem::create_directory(directory);
+		SetFileAttributesW(directory.c_str(), FILE_ATTRIBUTE_HIDDEN);
+	}
+	if (!(filesystem::exists(fkeyname))) {
+		ofstream fkey;
+		string key_1, key_2;
+		fkey.open(fkeyname, ios::out);
+		do {
+			cout << "Создайте ключ доступа: ";
+			key_1 = cinPassword();
+			if (key_1 == "") {
+				cout << "Ключ доступа не должен быть пустым!\n";
+				key_2 = "key_2 != key_1";
+				continue;
+			}
+			cout << "Повторите ключ доступа: ";
+			key_2 = cinPassword();
+			if (key_1 != key_2) cout << "Ключи доступа не совпадают, введите ключ доступа, который вы сможете запомнить!\n";
+		} while (key_1 != key_2);
+		fkey << key_1;
+		cout << "Ключ доступа создан!\n";
+		wait();
+		fkey.close();
+	}
+	/* Все контейнеры */
+	vector<shared_ptr<User>> allUsers;
+	vector<shared_ptr<Admin>> allAdmins;
+	vector<shared_ptr<MediaFile>> allFiles; /* Загрузить из файла */
+	vector<shared_ptr<Purchase>> allpurchases; /* Загрузить из файла */
+	vector<shared_ptr<MediaFile>> allUnmoderingFiles; /* Можно сделать не с вектором, а с очередью */ /* Загрузить из файла */
+	/* Загрузка данных из файла */
+	Admin::loadAdminsFromFile(allAdmins, fadminsname);
+	User::loadUsersFromFile(allUsers, fusersname);
+	/* Остальной код */
+	do {
+		system("cls");
+		cout << "\t\tДобро пожаловать в автоматизированную систему купли-продажи медиафайлов!\n\n";
+		switch (mainMenu()) {
+		case 1: {
+			shared_ptr<Admin> currentAdmin = Admin::adminAuthorization(allAdmins, fkeyname);
+			while (currentAdmin) {
+				system("cls");
+				switch (administratorMenu(currentAdmin)) {
+				case 1: currentAdmin = currentAdmin->adminProfile(allAdmins, currentAdmin, fkeyname);
+					break;
+				case 2: cout << "В разработке...\n";
+					wait();
+					/* Файлы, ожидающие модерации */
+					break;
+				case 3: cout << "В разработке...\n";
+					wait();
+					/* Модерация файлов */
+					break;
+				case 4: Admin::userManagement(allUsers, fkeyname);
+					break;
+				case 0:	currentAdmin = nullptr;
+					cout << "Вы вышли из аккаунта!\n";
+					wait();
+					break;
+				}
+			}
+			break;
+		}
+		case 2: {
+			shared_ptr<User> currentUser = User::userAuthorization(allUsers);
+			while (currentUser) {
+				system("cls");
+				switch (userMenu(currentUser)) {
+				case 1: currentUser = currentUser->userProfile(allUsers, currentUser);
+					break;
+				case 2: {
+					shared_ptr<MediaFile> newMediaFile = MediaFileFabric::makeMediaFile(currentUser);
+					if (!newMediaFile) {
+						break;
+					}
+					allFiles.push_back(newMediaFile);
+					cout << "Медиафайл создан!\n";
+					wait();
+					break;
+				}
+				case 3: cout << "В разработке...\n";
+					wait();
+					/* Приобрести файл */
+					break;
+				case 4: cout << "В разработке...\n";
+					wait();
+					/* Посмотреть файлы в открытом доступе */
+					break;
+				case 0:	currentUser = nullptr;
+					cout << "Вы вышли из аккаунта!\n";
+					wait();
+					break;
+				}
+			}
+			break;
+		}
+		case 0: cout << "\tВыход из системы...\n";
+			/* Сохранение всех файлов */
+			Admin::saveAdminsToFile(allAdmins, fadminsname);
+			User::saveUsersToFile(allUsers, fusersname);
+			cout << "Программа завершена!\n";
+			return 0;
+		}
+	} while (true);
+}

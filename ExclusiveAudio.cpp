@@ -1,0 +1,16 @@
+﻿#include <iostream>
+#include "ExclusiveAudio.h"
+using namespace std;
+ExclusiveAudio::ExclusiveAudio(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Bitrate, string Genre, int BuyerId) : AudioFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Duration, Bitrate, Genre), status(Status), price(Price), buyerId(BuyerId) {}
+ExclusiveAudio::ExclusiveAudio(string Title, string Author, int Price, int FileSize, int OwnerId, int Duration, int Bitrate, string Genre) : AudioFile(Title, Author, FileSize, OwnerId, Duration, Bitrate, Genre), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
+ExclusiveAudio::ExclusiveAudio(const ExclusiveAudio& other) : AudioFile(other), status(other.status), price(other.price), buyerId(other.buyerId) {}
+ExclusiveAudio::~ExclusiveAudio() {}
+
+ModerationStatus ExclusiveAudio::getModerationStatus() const { return status; }
+float ExclusiveAudio::getPrice() const { return price / 100.0; }
+int ExclusiveAudio::getBuyerId() const { return buyerId; }
+LicenseType ExclusiveAudio::getLicenseType() const { return LicenseType::EXCLUSIVE; }
+
+void ExclusiveAudio::setModerationStatus(ModerationStatus Status) { status = Status; }
+void ExclusiveAudio::setPrice(int Price) { price = Price; }
+void ExclusiveAudio::setBuyerId(int BuyerId) { buyerId = BuyerId; }

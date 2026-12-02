@@ -1,0 +1,21 @@
+﻿#pragma once
+#include "VideoFile.h"
+class ExclusiveVideo : public VideoFile {
+	ModerationStatus status;
+	int price;
+	int buyerId;
+public:
+	ExclusiveVideo(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Width, int Height, int BuyerId);
+	ExclusiveVideo(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height);
+	ExclusiveVideo(const ExclusiveVideo& other);
+	~ExclusiveVideo();
+
+	ModerationStatus getModerationStatus() const;
+	float getPrice() const;
+	int getBuyerId() const;
+	LicenseType getLicenseType() const override;
+
+	void setModerationStatus(ModerationStatus Status);
+	void setPrice(int Price);
+	void setBuyerId(int BuyerId);
+};

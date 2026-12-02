@@ -1,0 +1,28 @@
+﻿#pragma once
+#include "MediaFile.h"
+class AudioFile : public MediaFile {
+protected:
+	int fileSize;
+	int duration;
+	int bitrate;
+	std::string genre;
+public:
+	AudioFile(int Id, std::string Title, std::string Author, int FileSize, std::string UploadDate, int OwnerId, int Duration, int Bitrate, std::string Genre);
+	AudioFile(std::string Title, std::string Author, int FileSize, int OwnerId, int Duration, int Bitrate, std::string Genre);
+	AudioFile(const AudioFile& other);
+	~AudioFile();
+
+	int getFileSize() const;
+	int getDuration() const;
+	int getBitrate() const;
+	std::string getGenre() const;
+	MediaType getMediaType() const override;
+	LicenseType getLicenseType() const override;
+
+	void setFileSize(int FileSize);
+	void setDuration(int Duration);
+	void setBitrate(int Bitrate);
+	void setGenre(std::string Genre);
+
+	std::shared_ptr<MediaFile>& createMediaFile(const std::shared_ptr<User>& user) override;
+};
