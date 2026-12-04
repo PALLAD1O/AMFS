@@ -14,3 +14,18 @@ LicenseType ExclusiveVideo::getLicenseType() const { return LicenseType::EXCLUSI
 void ExclusiveVideo::setModerationStatus(ModerationStatus Status) { status = Status; }
 void ExclusiveVideo::setPrice(int Price) { price = Price; }
 void ExclusiveVideo::setBuyerId(int BuyerId) { buyerId = BuyerId; }
+
+void ExclusiveVideo::saveMediaFileToFile(ofstream& ffiles) const {
+	ffiles << "EXCLUSIVE_VIDEO\t";
+	ffiles << id << "\t";
+	ffiles << title << "\t";
+	ffiles << author << "\t";
+	ffiles << uploadDate << "\t";
+	ffiles << ownerId << "\t";
+	ffiles << duration << "\t";
+	ffiles << width << "\t";
+	ffiles << height << "\t";
+	ffiles << static_cast<int>(status) << "\t";
+	ffiles << price << "\t";
+	ffiles << buyerId << "\n";
+}

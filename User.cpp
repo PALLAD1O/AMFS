@@ -33,7 +33,7 @@ vector<shared_ptr<MediaFile>>& User::getPurchasedFiles_ref() { return purchasedF
 int User::getPurchasedFilesCount() const { return purchasedFiles.size(); }
 vector<shared_ptr<MediaFile>>& User::getUploadedFiles_ref() { return uploadedFiles; }
 int User::getUploadedFilesCount() const { return uploadedFiles.size(); }
-int User::getSoldFilesCount() const { return 0; } /* Подсчитывать количество проданных файлов */
+int User::getSoldFilesCount() const { return 0; } /* Сделать подсчитывание проданных файлов */
 
 void User::setIsBlocked(bool IsBlocked) { isBlocked = IsBlocked; }
 void User::setUserId(int UserId) { userId = UserId; }
@@ -212,7 +212,7 @@ shared_ptr<User> User::userProfile(vector<shared_ptr<User>>& users, shared_ptr<U
 	int sw;
 	while (true) {
 		system("cls");
-		cout << "\t\t\t\t\tПрофиль администратора: " << getLogin() << "\n\n";
+		cout << "\t\t\t\t\tПрофиль пользователя: " << getLogin() << "\n\n";
 		cout << "Логин: " << getLogin() << "\n";
 		cout << "Пароль: " << getSecurePassword() << "\n";
 		cout << "Баланс: " << getBalance() << "\n";
@@ -287,32 +287,33 @@ shared_ptr<User> User::userProfile(vector<shared_ptr<User>>& users, shared_ptr<U
 }
 
 int User::viewUploadedFiles() const {
-	cout << setfill('-') << "+" << setw(143) << "+" << "\n" << setfill(' ');
-	cout << left << "|" << setw(141) << /* 38 пробелов */ "                                      Все файлы пользователя " << login << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(49) << "+" << setw(13) << "+" << setw(13) << "+" << setw(8) << "+" << "\n" << setfill(' ');
-	cout << left << "|" << setw(5) << "Номер" << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(48) << /* 21 пробел */ "                     Название" << "|" << setw(48) << /* по 3 пробела */ "   Автор   " << "|" << setw(12) << "    Дата    " << "|" << setw(12) << "  Продажа   " << "|" << setw(7) << "Продано" << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(49) << "+" << setw(13) << "+" << setw(13) << "+" << setw(8) << "+" << "\n" << setfill(' ');
-	for (int i = 0; i < getUploadedFilesCount(); i++) {
-		cout << left << "|" << setw(5) << i + 1 << "|" << setw(4) << uploadedFiles[i]->getId() << "|" << setw(48) << uploadedFiles[i]->getTitle() << "|" << setw(48) << uploadedFiles[i]->getAuthor() << "|" << setw(12) << uploadedFiles[i]->getUploadDate() << "|";
-		if (uploadedFiles[i]->getLicenseType() == LicenseType::STOCK) {
+	int k = 0;
+	cout << setfill('-') << "+" << setw(111) << "+" << "\n" << setfill(' ');
+	cout << left << "|" << setw(60) << /* 37 пробелов */ "                                     Все файлы пользователя " << setw(50) << login << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(13) << "+" << setw(13) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	cout << left << "|" << setw(5) << "Номер" << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(32) << /* 21 пробел */ "                     Название" << "|" << setw(32) << /* по 3 пробела */ "   Автор   " << "|" << setw(12) << "    Дата    " << "|" << setw(12) << "  Продажа   " << "|" << setw(7) << "Продано" << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(13) << "+" << setw(13) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	for (shared_ptr<MediaFile> uploadedFile : uploadedFiles) {
+		cout << left << "|" << setw(5) << ++k << "|" << setw(4) << uploadedFile->getId() << "|" << setw(32) << uploadedFile->getTitle() << "|" << setw(32) << uploadedFile->getAuthor() << "|" << setw(12) << uploadedFile->getUploadDate() << "|";
+		if (uploadedFile->getLicenseType() == LicenseType::STOCK) {
 			cout << setw(12) << "    Сток    " << "|";
-		} else if (uploadedFiles[i]->getLicenseType() == LicenseType::EXCLUSIVE) {
+		} else if (uploadedFile->getLicenseType() == LicenseType::EXCLUSIVE) {
 			cout << setw(12) << " Эксклюзив  " << "|";
 		} else {
 			cout << setw(12) << "Не продаётся" << "|";
 		}
-		cout << setw(7) << uploadedFiles[i]->getSoldMediaFileCount() << "|" << "\n" << right;
+		cout << setw(7) << uploadedFile->getSoldMediaFileCount() << "|" << "\n" << right;
 	}
 	if (getUploadedFilesCount() == 0) {
-		cout << left << "|" << setw(143) << "Нет ни одного загруженного файла" << "|" << "\n" << right;
+		cout << left << "|" << setw(142) << "Нет ни одного загруженного файла" << "|" << "\n" << right;
 		cout << setfill('-') << "+" << setw(143) << "+" << "\n" << setfill(' ');
-	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(49) << "+" << setw(13) << "+" << setw(13) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(13) << "+" << setw(13) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	return getUploadedFilesCount();
 }
 shared_ptr<MediaFile> User::saleMediaFile() {
 	int sw, uploadedFilesCount = viewUploadedFiles();
-	cout << left << "|" << setw(5) << "  0  " << "|" << setw(136) << "Отмена" << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(143) << "+" << "\n" << setfill(' ');
+	cout << left << "|" << setw(5) << "  0  " << "|" << setw(104) << "Отмена" << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(111) << "+" << "\n" << setfill(' ');
 	cout << "Выберите номер медиафайла: ";
 	while (!(cin >> sw) || sw < 0 || sw > uploadedFilesCount || cin.peek() != '\n') {
 		cout << "Ошибка ввода, повторите попытку: ";
@@ -329,23 +330,6 @@ shared_ptr<MediaFile> User::saleMediaFile() {
 	}
 	uploadedFiles[sw - 1] = MediaFileFabric::convertToSale(uploadedFiles[sw-1]);
 	return uploadedFiles[sw - 1];
-}
-/* Улучшить */void User::buyMediaFile(User& user, Catalog& catalog) {
-	int mediaFileId;
-	cout << "Введите ID медиафайла: ";
-	while (!(cin >> mediaFileId) || mediaFileId < 0 || mediaFileId > MediaFile::getMediaFileCount()) {
-		cout << "Пожалуйста, введите корректные данные: ";
-		cin.clear();
-		cin.ignore(1000, '\n');
-	}
-	if (mediaFileId == 0) {
-		cout << "Вы отменили выбор!\n";
-		return;
-	}
-	//MediaFile a;
-	//if (balance < a.getPrice()) {
-
-	//}
 }
 
 void User::saveUsersToFile(const std::vector<std::shared_ptr<User>>& users, const filesystem::path fusersname) {

@@ -167,23 +167,6 @@ static int userMenu(const shared_ptr<User>& currentUser) {
 	cin.ignore();
 	return sw;
 }
-static int myProfileMenu() {
-	int sw;
-	/* Вывод основных данных пользователя (логин, запиканный пароль, у администратора количество отмодерированных файлов и т.д.) */
-	cout << "Меню:\n";
-	cout << "\t1. Сменить логин.\n";
-	cout << "\t2. Сменить пароль.\n";
-	cout << "\t3. Условия пользования.\n";
-	cout << "\t0. Выход из аккаунта пользователя.\n";
-	cout << "Ваш выбор: ";
-	while (!(cin >> sw) || sw < 0 || sw > 3 || cin.peek() != '\n') {
-		cout << "Ошибка ввода, повторите попытку: ";
-		cin.clear();
-		cin.ignore(1000, '\n');
-	}
-	cin.ignore();
-	return sw;
-}
 static int viewMenu() {
 	int sw;
 	cout << "Меню просмотра:\n";
@@ -211,6 +194,7 @@ int main() {
 	filesystem::path fadminsname = "C:\\AMFS\\admins.dat";
 	filesystem::path fusersname = "C:\\AMFS\\users.dat";
 	filesystem::path ffilesname = "C:\\AMFS\\files.dat";
+	filesystem::path funmoderingname = "C:\\AMFS\\unmodering.dat";
 	/* Создание папки с системными файлами и файла с ключом доступа */
 	if (!(filesystem::exists(directory))) {
 		filesystem::create_directory(directory);
@@ -237,16 +221,37 @@ int main() {
 		wait();
 		fkey.close();
 	}
+	if (!(filesystem::exists(fadminsname))) {
+		ofstream fadmins;
+		fadmins.open(fadminsname, ios::out);
+		fadmins.close();
+	}
+	if (!(filesystem::exists(fusersname))) {
+		ofstream fusers;
+		fusers.open(fusersname, ios::out);
+		fusers.close();
+	}
+	if (!(filesystem::exists(ffilesname))) {
+		ofstream ffiles;
+		ffiles.open(ffilesname, ios::out);
+		ffiles.close();
+	}
+	if (!(filesystem::exists(funmoderingname))) {
+		ofstream funmodering;
+		funmodering.open(ffilesname, ios::out);
+		funmodering.close();
+	}
 	/* Все контейнеры */
 	vector<shared_ptr<User>> allUsers;
 	vector<shared_ptr<Admin>> allAdmins;
-	vector<shared_ptr<MediaFile>> allFiles; /* Загрузить из файла */
+	vector<shared_ptr<MediaFile>> allFiles;
 	vector<shared_ptr<Purchase>> allpurchases; /* Загрузить из файла */
-	queue<shared_ptr<MediaFile>> allUnmoderingFiles; /* Можно сделать не с вектором, а с очередью */ /* Загрузить из файла */
+	queue<shared_ptr<MediaFile>> allUnmoderingFiles;
 	/* Загрузка данных из файла */
 	Admin::loadAdminsFromFile(allAdmins, fadminsname);
 	User::loadUsersFromFile(allUsers, fusersname);
 	MediaFileFabric::loadMediaFilesFromFile(allUsers, allFiles, ffilesname);
+	MediaFileFabric::loadMediaFilesFromFile(allUsers, allUnmoderingFiles, ffilesname);
 	/* Остальной код */
 	do {
 		system("cls");
@@ -296,7 +301,10 @@ int main() {
 				}
 				case 3: {
 					shared_ptr<MediaFile> file = currentUser->saleMediaFile();
-					if (file) allUnmoderingFiles.push(file);
+					if (file) {
+						allUnmoderingFiles.push(file);
+						allFiles[file->getId() - 1] = file;
+					}
 					wait();
 					break;
 				}
@@ -321,6 +329,7 @@ int main() {
 			Admin::saveAdminsToFile(allAdmins, fadminsname);
 			User::saveUsersToFile(allUsers, fusersname);
 			MediaFileFabric::saveMediaFilesToFile(allFiles, ffilesname);
+			MediaFileFabric::saveMediaFilesToFile(allUnmoderingFiles, funmoderingname);
 			cout << "Программа завершена!\n";
 			return 0;
 		}

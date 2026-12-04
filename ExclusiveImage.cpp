@@ -16,13 +16,12 @@ void ExclusiveImage::setPrice(int Price) { price = Price; }
 void ExclusiveImage::setBuyerId(int BuyerId) { buyerId = BuyerId; }
 
 void ExclusiveImage::saveMediaFileToFile(ofstream& ffiles) const {
-	ffiles << "STOCK_IMAGE\t";
+	ffiles << "EXCLUSIVE_IMAGE\t";
 	ffiles << id << "\t";
 	ffiles << title << "\t";
 	ffiles << author << "\t";
 	ffiles << uploadDate << "\t";
 	ffiles << ownerId << "\t";
-	ffiles << fileSize << "\t";
 	ffiles << width << "\t";
 	ffiles << height << "\t";
 	ffiles << static_cast<int>(colorModel) << "\t";

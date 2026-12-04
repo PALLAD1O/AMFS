@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <queue>
 #include "MediaFile.h"
 #include "Catalog.h"
 #include "User.h"
@@ -45,7 +46,8 @@ public:
 	static void unblockUser(std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fkeyname);
 	static void userManagement(std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fkeyname);
 
-	static void checkingFiles(std::vector<std::shared_ptr<MediaFile>>& uncheckedFiles, std::vector<std::shared_ptr<Catalog>>& catalog); /* Желательно переделать с очередью */
+	static int uncheckedFilesTable(std::queue<std::shared_ptr<MediaFile>>& uncheckedFiles);
+	static void checkingFiles(std::queue<std::shared_ptr<MediaFile>>& uncheckedFiles, Catalog& catalog);
 
 	static void saveAdminsToFile(const std::vector<std::shared_ptr<Admin>>& admins, const std::filesystem::path fadminsname);
 	static void loadAdminsFromFile(std::vector<std::shared_ptr<Admin>>& admins, const std::filesystem::path fadminsname);

@@ -19,4 +19,6 @@ public:
 	void setModerationStatus(ModerationStatus Status);
 	void setPrice(int Price);
 	void setBuyerId(int BuyerId);
+
+	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

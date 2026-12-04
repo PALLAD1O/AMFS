@@ -234,48 +234,48 @@ shared_ptr<Admin> Admin::adminProfile(vector<shared_ptr<Admin>>& admins, shared_
 	}
 }
 
-int Admin::allUsersList(const std::vector<std::shared_ptr<User>>& users) {
+int Admin::allUsersList(const vector<shared_ptr<User>>& users) {
 	cout << setfill('-') << "+" << setw(93) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(92) << /* 38 пробелов */ "                                      Все пользователи" << "|" << "\n" << right;
 	cout << setfill('-') << "+" << setw(5) << "+" << setw(49) << "+" << setw(13) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(48) << /* 21 пробел */ "                     Логин" << "|" << setw(12) << /* по 3 пробела */ "   Статус   " << "|" << setw(9) << "Загружено" << "|" << setw(7) << "Продано" << "|" << setw(7) << "Куплено" << "|" << "\n" << right;
 	cout << setfill('-') << "+" << setw(5) << "+" << setw(49) << "+" << setw(13) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
-	for (int i = 0; i < users.size(); i++) cout << left << "|" << setw(4) << users[i]->getUserId() << "|" << setw(48) << users[i]->getLogin() << "|" << setw(12) << (users[i]->getIsBlocked() ? "Заблокирован" : /* 2 пробела */ "  Активен") << "|" << setw(9) << users[i]->getUploadedFilesCount() << "|" << setw(7) << users[i]->getSoldFilesCount() << "|" << setw(7) << users[i]->getPurchasedFilesCount() << "|" << "\n" << right;
+	for (shared_ptr<User> user : users) cout << left << "|" << setw(4) << user->getUserId() << "|" << setw(48) << user->getLogin() << "|" << setw(12) << (user->getIsBlocked() ? "Заблокирован" : /* 2 пробела */ "  Активен") << "|" << setw(9) << user->getUploadedFilesCount() << "|" << setw(7) << user->getSoldFilesCount() << "|" << setw(7) << user->getPurchasedFilesCount() << "|" << "\n" << right;
 	if (users.size() == 0) {
 		cout << left << "|" << setw(92) << "Нет ни одного пользовательского аккаунта" << "|" << "\n" << right;
 		cout << setfill('-') << "+" << setw(93) << "+" << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(5) << "+" << setw(49) << "+" << setw(13) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	return users.size();
 }
-int Admin::blockedUsersList(const std::vector<std::shared_ptr<User>>& users) {
+int Admin::blockedUsersList(const vector<shared_ptr<User>>& users) {
 	int k = 0;
 	cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(85) << /* 28 пробелов */ "                            Заблокированные пользователи" << "|" << "\n" << right;
 	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(5) << "Номер" << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(48) << /* 21 пробел */ "                     Логин" << "|" << setw(9) << "Загружено" << "|" << setw(7) << "Продано" << "|" << setw(7) << "Куплено" << "|" << "\n" << right;
 	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
-	for (int i = 0; i < users.size(); i++) if (users[i]->getIsBlocked()) cout << left << "|" << setw(5) << ++k << "|" << setw(4) << users[i]->getUserId() << "|" << setw(48) << users[i]->getLogin() << "|" << setw(9) << users[i]->getUploadedFilesCount() << "|" << setw(7) << users[i]->getSoldFilesCount() << "|" << setw(7) << users[i]->getPurchasedFilesCount() << "|" << "\n" << right;
+	for (shared_ptr<User> user : users) if (user->getIsBlocked()) cout << left << "|" << setw(5) << ++k << "|" << setw(4) << user->getUserId() << "|" << setw(48) << user->getLogin() << "|" << setw(9) << user->getUploadedFilesCount() << "|" << setw(7) << user->getSoldFilesCount() << "|" << setw(7) << user->getPurchasedFilesCount() << "|" << "\n" << right;
 	if (k == 0) {
 		cout << left << "|" << setw(85) << "Нет заблокированных пользователей" << "|" << "\n" << right;
 		cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	return k;
 }
-int Admin::activeUsersList(const std::vector<std::shared_ptr<User>>& users) {
+int Admin::activeUsersList(const vector<shared_ptr<User>>& users) {
 	int k = 0;
 	cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(85) << /* 32 пробела */ "                                Активные пользователи" << "|" << "\n" << right;
 	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(5) << "Номер" << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(48) << /* 21 пробел */ "                     Логин" << "|" << setw(9) << "Загружено" << "|" << setw(7) << "Продано" << "|" << setw(7) << "Куплено" << "|" << "\n" << right;
 	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
-	for (int i = 0; i < users.size(); i++) if (!users[i]->getIsBlocked()) cout << left << "|" << setw(5) << ++k << "|" << setw(4) << users[i]->getUserId() << "|" << setw(48) << users[i]->getLogin() << "|" << setw(9) << users[i]->getUploadedFilesCount() << "|" << setw(7) << users[i]->getSoldFilesCount() << "|" << setw(7) << users[i]->getPurchasedFilesCount() << "|" << "\n" << right;
+	for (shared_ptr<User> user : users) if (!user->getIsBlocked()) cout << left << "|" << setw(5) << ++k << "|" << setw(4) << user->getUserId() << "|" << setw(48) << user->getLogin() << "|" << setw(9) << user->getUploadedFilesCount() << "|" << setw(7) << user->getSoldFilesCount() << "|" << setw(7) << user->getPurchasedFilesCount() << "|" << "\n" << right;
 	if (k == 0) {
 		cout << left << "|" << setw(85) << "Нет активных пользователей" << "|" << "\n" << right;
 		cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	return k;
 }
-void Admin::blockUser(std::vector<std::shared_ptr<User>>& users, const filesystem::path fkeyname) {
+void Admin::blockUser(vector<shared_ptr<User>>& users, const filesystem::path fkeyname) {
 	int sw, k = 0;
 	ifstream fkey;
 	int activeUsersCount = Admin::activeUsersList(users);
@@ -316,7 +316,7 @@ void Admin::blockUser(std::vector<std::shared_ptr<User>>& users, const filesyste
 		return;
 	}
 }
-void Admin::unblockUser(std::vector<std::shared_ptr<User>>& users, const filesystem::path fkeyname) {
+void Admin::unblockUser(vector<shared_ptr<User>>& users, const filesystem::path fkeyname) {
 	int sw, k = 0;
 	ifstream fkey;
 	int blockedUsersCount = Admin::blockedUsersList(users);
@@ -357,7 +357,7 @@ void Admin::unblockUser(std::vector<std::shared_ptr<User>>& users, const filesys
 		return;
 	}
 }
-void Admin::userManagement(std::vector<std::shared_ptr<User>>& users, const filesystem::path fkeyname) {
+void Admin::userManagement(vector<shared_ptr<User>>& users, const filesystem::path fkeyname) {
 	int sw;
 	while (true) {
 		system("cls");
@@ -393,8 +393,11 @@ void Admin::userManagement(std::vector<std::shared_ptr<User>>& users, const file
 	}
 }
 
-void Admin::checkingFiles(std::vector<std::shared_ptr<MediaFile>>& uncheckedFiles, std::vector<std::shared_ptr<Catalog>>& catalog) {
-	/* Сделать с очередью */
+int Admin::uncheckedFilesTable(std::queue<std::shared_ptr<MediaFile>>& uncheckedFiles) {
+
+}
+void Admin::checkingFiles(queue<shared_ptr<MediaFile>>& uncheckedFiles, Catalog& catalog) {
+	/* Проверка файлов */
 }
 
 void Admin::saveAdminsToFile(const vector<shared_ptr<Admin>>& admins, const filesystem::path fadminsname) {

@@ -17,9 +17,9 @@ class User {
 	std::vector<std::shared_ptr<MediaFile>> purchasedFiles;
 	std::vector<std::shared_ptr<MediaFile>> uploadedFiles;
 public:
-	User(int UserId, std::string Login, std::string Password, int Balance, bool IsBlocked);	// Срабатывает при загрузке существующих пользователей
-	User(std::string Login, std::string Password);	// Срабатывает при создании новых пользователей
-	User(const User& other);	// Срабатывает для управления текущим пользователем
+	User(int UserId, std::string Login, std::string Password, int Balance, bool IsBlocked);
+	User(std::string Login, std::string Password);
+	User(const User& other);
 	~User();
 
 	static int getUsersCount();

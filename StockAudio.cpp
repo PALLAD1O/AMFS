@@ -24,7 +24,6 @@ void StockAudio::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << author << "\t";
 	ffiles << uploadDate << "\t";
 	ffiles << ownerId << "\t";
-	ffiles << fileSize << "\t";
 	ffiles << duration << "\t";
 	ffiles << bitrate << "\t";
 	ffiles << genre << "\t";

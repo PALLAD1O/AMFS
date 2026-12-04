@@ -16,13 +16,12 @@ void ExclusiveAudio::setPrice(int Price) { price = Price; }
 void ExclusiveAudio::setBuyerId(int BuyerId) { buyerId = BuyerId; }
 
 void ExclusiveAudio::saveMediaFileToFile(ofstream& ffiles) const {
-	ffiles << "STOCK_AUDIO\t";
+	ffiles << "EXCLUSIVE_AUDIO\t";
 	ffiles << id << "\t";
 	ffiles << title << "\t";
 	ffiles << author << "\t";
 	ffiles << uploadDate << "\t";
 	ffiles << ownerId << "\t";
-	ffiles << fileSize << "\t";
 	ffiles << duration << "\t";
 	ffiles << bitrate << "\t";
 	ffiles << genre << "\t";

@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <vector>
 #include <memory>
+#include <queue>
 #include "MediaFile.h"
 #include "StockImage.h"
 #include "StockAudio.h"
@@ -38,5 +39,7 @@ public:
 	static std::shared_ptr<MediaFile> convertToSale(std::shared_ptr<MediaFile> file);
 
 	static void saveMediaFilesToFile(const std::vector<std::shared_ptr<MediaFile>>& files, const std::filesystem::path& ffilesname);
+	static void saveMediaFilesToFile(std::queue<std::shared_ptr<MediaFile>> files, const std::filesystem::path& ffilesname);
 	static void loadMediaFilesFromFile(std::vector<std::shared_ptr<User>>& users, std::vector<std::shared_ptr<MediaFile>>& files, const std::filesystem::path& ffilesname);
+	static void loadMediaFilesFromFile(std::vector<std::shared_ptr<User>>& users, std::queue<std::shared_ptr<MediaFile>>& files, const std::filesystem::path& ffilesname);
 };
