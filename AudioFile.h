@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "MediaFile.h"
+class User;
 class AudioFile : public MediaFile {
 protected:
 	int fileSize;
@@ -24,5 +25,5 @@ public:
 	void setBitrate(int Bitrate);
 	void setGenre(std::string Genre);
 
-	std::shared_ptr<MediaFile>& createMediaFile(const std::shared_ptr<User>& user) override;
+	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

@@ -7,6 +7,7 @@ class ExclusiveAudio : public AudioFile {
 public:
 	ExclusiveAudio(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Bitrate, std::string Genre, int BuyerId);
 	ExclusiveAudio(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Duration, int Bitrate, std::string Genre);
+	ExclusiveAudio(const AudioFile& baseFile, int Price);
 	ExclusiveAudio(const ExclusiveAudio& other);
 	~ExclusiveAudio();
 
@@ -18,4 +19,6 @@ public:
 	void setModerationStatus(ModerationStatus Status);
 	void setPrice(int Price);
 	void setBuyerId(int BuyerId);
+
+	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

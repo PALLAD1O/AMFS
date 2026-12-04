@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "MediaFile.h"
+class User;
 class ImageFile : public MediaFile {
 protected:
 	int fileSize;
@@ -20,9 +21,9 @@ public:
 	LicenseType getLicenseType() const override;
 
 	void setFileSize(int FileSize);
-	void setDuration(int Width);
-	void setBitrate(int Height);
+	void setWidth(int Width);
+	void setHeight(int Height);
 	void setColorModel(ColorModel ColorModel);
 
-	shared_ptr<MediaFile>& createMediaFile(const shared_ptr<User>& user) override;
+	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

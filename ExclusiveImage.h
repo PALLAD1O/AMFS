@@ -7,6 +7,7 @@ class ExclusiveImage : public ImageFile {
 public:
 	ExclusiveImage(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Width, int Height, ColorModel ColorModel, int BuyerId);
 	ExclusiveImage(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Width, int Height, ColorModel ColorModel);
+	ExclusiveImage(const ImageFile& baseFile, int Price);
 	ExclusiveImage(const ExclusiveImage& other);
 	~ExclusiveImage();
 
@@ -18,4 +19,6 @@ public:
 	void setModerationStatus(ModerationStatus Status);
 	void setPrice(int Price);
 	void setBuyerId(int BuyerId);
+
+	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

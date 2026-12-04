@@ -1,7 +1,17 @@
 ﻿#include <iostream>
 #include <iomanip>
+//#include <chrono>
+//#include <ctime>
+#include "User.h"
 #include "MediaFile.h"
 using namespace std;
+//string getCurrentDate() {
+//	auto now = chrono::system_clock::now();
+//	time_t now_time = chrono::system_clock::to_time_t(now);
+//	stringstream ss;
+//	ss << put_time(localtime(&now_time), "%d.%m.%Y");
+//	return ss.str();
+//}
 MediaFile::MediaFile() {}
 MediaFile::MediaFile(int Id, string Title, string Author, string UploadDate, int OwnerId) : id(Id), title(Title), author(Author), uploadDate(UploadDate), ownerId(OwnerId) {
 	mediaFileCount++;
@@ -16,6 +26,7 @@ string MediaFile::getTitle() const { return title; }
 string MediaFile::getAuthor() const { return author; }
 string MediaFile::getUploadDate() const { return uploadDate; }
 int MediaFile::getOwnerId() const { return ownerId; }
+int MediaFile::getSoldMediaFileCount() const { return 0; }
 
 void MediaFile::setMediaFileCount(int MediaFileCount) { mediaFileCount = MediaFileCount; }
 void MediaFile::setTitle(string Title) { title = Title; }
@@ -32,7 +43,7 @@ void MediaFile::setOwnerId(int OwnerId) { ownerId = OwnerId; }
 	for (int i = 0; i < mediaFiles.size(); i++) cout << left << "|" << "\n" << right;
 	if (getMediaFileCount() == 0) {
 		cout << left << "+" << setw(236) << "Нет ни одного медиафайла" << "+" << "\n" << right;
-		cout << setfill("-") << "+" << setw(237) << "+" << "\n" << setfill(" ");
+		cout << setfill('-') << " + " << setw(237) << " + " << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(5) << "+" << setw(49) << "+" << setw(49) << "+" << setw(7) << "+" << setw(11) << "+" << setw(13) << "+" << "\n" << setfill(' ');
 	return getMediaFileCount();
 }

@@ -1,9 +1,10 @@
 ﻿#pragma once
+#include <fstream>
 #include <string>
 #include <vector>
 #include <memory>
 #include "Enums.h"
-#include "User.h"
+class User;
 class MediaFile {
 protected:
 	inline static int mediaFileCount = 0;
@@ -27,6 +28,7 @@ public:
 	int getOwnerId() const;
 	virtual MediaType getMediaType() const = 0;
 	virtual LicenseType getLicenseType() const = 0;
+	virtual int getSoldMediaFileCount() const;
 
 	void setMediaFileCount(int MediaFileCount);
 	void setTitle(std::string Title);
@@ -35,5 +37,7 @@ public:
 	void setOwnerId(int OwnerId);
 
 	/* Может быть тут это не нужно */static int mediaFilesTable(const std::vector<std::shared_ptr<MediaFile>>& mediaFiles);
-	virtual std::shared_ptr<MediaFile>& createMediaFile(const std::shared_ptr<User>& user) = 0;
+
+	virtual void saveMediaFileToFile(std::ofstream& ffiles) const = 0;
+	static std::shared_ptr<MediaFile> loadMediaFileFromFile(std::ifstream& ffiles);
 };

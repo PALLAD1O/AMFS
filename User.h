@@ -29,9 +29,9 @@ public:
 	std::string getSecurePassword() const;
 	float getBalance() const;
 	bool getIsBlocked() const;
-	const std::vector<std::shared_ptr<MediaFile>>& getPurchasedFiles_ref() const;
+	std::vector<std::shared_ptr<MediaFile>>& getPurchasedFiles_ref();
 	int getPurchasedFilesCount() const;
-	const std::vector<std::shared_ptr<MediaFile>>& getUploadedFiles_ref() const;
+	std::vector<std::shared_ptr<MediaFile>>& getUploadedFiles_ref();
 	int getUploadedFilesCount() const;
 	int getSoldFilesCount() const;
 
@@ -47,11 +47,13 @@ public:
 
 	void changeUserLogin(std::vector<std::shared_ptr<User>>& users);
 	void changeUserPassword();
+	bool topUpBalance(int funds);
+	bool withdrawMoney(int moneyAmount);
 	static std::shared_ptr<User> deleteUser(std::shared_ptr<User>& currentUser);
 	std::shared_ptr<User> userProfile(std::vector<std::shared_ptr<User>>& users, std::shared_ptr<User>& currentUser);
 
-	bool topUpBalance(int funds);
-	bool withdrawMoney(int moneyAmount);
+	int viewUploadedFiles() const;
+	std::shared_ptr<MediaFile> saleMediaFile();
 	void buyMediaFile(User& user, Catalog& catalog);
 
 	static void saveUsersToFile(const std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fusersname);

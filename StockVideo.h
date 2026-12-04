@@ -8,6 +8,7 @@ class StockVideo : public VideoFile {
 public:
 	StockVideo(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Width, int Height, int DownloadCount, bool IsRoyaltyFree);
 	StockVideo(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height, bool IsRoyaltyFree);
+	StockVideo(const VideoFile& baseFile, int Price, bool IsRoyaltyFree);
 	StockVideo(const StockVideo& other);
 	~StockVideo();
 
@@ -21,4 +22,6 @@ public:
 	void setPrice(int Price);
 	void setDownloadCount(int DownloadCount);
 	void setIsRoyaltyFree(bool IsRoyaltyFree);
+
+	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

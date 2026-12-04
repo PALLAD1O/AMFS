@@ -1,8 +1,8 @@
-﻿#include <iostream>
-#include "ExclusiveAudio.h"
+﻿#include "ExclusiveAudio.h"
 using namespace std;
 ExclusiveAudio::ExclusiveAudio(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Bitrate, string Genre, int BuyerId) : AudioFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Duration, Bitrate, Genre), status(Status), price(Price), buyerId(BuyerId) {}
 ExclusiveAudio::ExclusiveAudio(string Title, string Author, int Price, int FileSize, int OwnerId, int Duration, int Bitrate, string Genre) : AudioFile(Title, Author, FileSize, OwnerId, Duration, Bitrate, Genre), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
+ExclusiveAudio::ExclusiveAudio(const AudioFile& baseFile, int Price) : AudioFile(baseFile), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
 ExclusiveAudio::ExclusiveAudio(const ExclusiveAudio& other) : AudioFile(other), status(other.status), price(other.price), buyerId(other.buyerId) {}
 ExclusiveAudio::~ExclusiveAudio() {}
 
@@ -14,3 +14,19 @@ LicenseType ExclusiveAudio::getLicenseType() const { return LicenseType::EXCLUSI
 void ExclusiveAudio::setModerationStatus(ModerationStatus Status) { status = Status; }
 void ExclusiveAudio::setPrice(int Price) { price = Price; }
 void ExclusiveAudio::setBuyerId(int BuyerId) { buyerId = BuyerId; }
+
+void ExclusiveAudio::saveMediaFileToFile(ofstream& ffiles) const {
+	ffiles << "STOCK_AUDIO\t";
+	ffiles << id << "\t";
+	ffiles << title << "\t";
+	ffiles << author << "\t";
+	ffiles << uploadDate << "\t";
+	ffiles << ownerId << "\t";
+	ffiles << fileSize << "\t";
+	ffiles << duration << "\t";
+	ffiles << bitrate << "\t";
+	ffiles << genre << "\t";
+	ffiles << static_cast<int>(status) << "\t";
+	ffiles << price << "\t";
+	ffiles << buyerId << "\n";
+}

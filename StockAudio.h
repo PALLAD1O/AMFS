@@ -8,6 +8,7 @@ class StockAudio : public AudioFile {
 public:
 	StockAudio(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Bitrate, std::string Genre, int DownloadCount, bool IsRoyaltyFree);
 	StockAudio(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Duration, int Bitrate, std::string Genre, bool IsRoyaltyFree);
+	StockAudio(const AudioFile& baseFile, int Price, bool IsRoyaltyFree);
 	StockAudio(const StockAudio& other);
 	~StockAudio();
 
@@ -21,4 +22,6 @@ public:
 	void setPrice(int Price);
 	void setDownloadCount(int DownloadCount);
 	void setIsRoyaltyFree(bool IsRoyaltyFree);
+
+	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

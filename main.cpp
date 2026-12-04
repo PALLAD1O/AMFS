@@ -37,6 +37,7 @@
 #include <filesystem>
 #include <string>
 #include <vector>
+#include <queue>
 #include <memory>
 #include <conio.h>
 #include <windows.h>
@@ -46,12 +47,6 @@
 #include "Catalog.h"
 #include "Purchase.h"
 #include "MediaFileFabric.h"
-//#include "StockImage.h"
-//#include "StockAudio.h"
-//#include "StockVideo.h"
-//#include "ExclusiveImage.h"
-//#include "ExclusiveAudio.h"
-//#include "ExclusiveVideo.h"
 using namespace std;
 void wait() {
 	char ch;
@@ -90,7 +85,7 @@ static int mainMenu() {
 	cin.ignore();
 	return sw;
 }
-static int logInOrSignUp() {
+int logInOrSignUp() {
 	int sw;
 	cout << "\t1. Войти.\n";
 	cout << "\t2. Зарегистрироваться.\n";
@@ -104,10 +99,10 @@ static int logInOrSignUp() {
 	cin.ignore();
 	return sw;
 }
-static int mediaFileTypeMenu() {
+int mediaFileTypeMenu() {
 	int sw;
 	cout << "Выберите тип медиафайла:\n";
-	cout << "\t1. Фото.\n";
+	cout << "\t1. Изображение.\n";
 	cout << "\t2. Аудио.\n";
 	cout << "\t3. Видео.\n";
 	cout << "\t0. Отмена.\n";
@@ -120,9 +115,9 @@ static int mediaFileTypeMenu() {
 	cin.ignore();
 	return sw;
 }
-/* Проверить */static int licenseTypeMenu() {
+int licenseTypeMenu() {
 	int sw;
-	cout << "Выберите тип лицензии:\n";
+	cout << "Выберите тип лицензии по кругу лиц:\n";
 	cout << "\t1. Стоковая.\n";
 	cout << "\t2. Эксклюзивная.\n";
 	cout << "\t0. Назад.\n";
@@ -159,8 +154,9 @@ static int userMenu(const shared_ptr<User>& currentUser) {
 	cout << "Меню:\n";
 	cout << "\t1. Мой профиль.\n";
 	cout << "\t2. Загрузить файл.\n";
-	cout << "\t3. Приобрести файл.\n";
-	cout << "\t4. Посмотреть файлы в открытом доступе.\n";
+	cout << "\t3. Выставить файл на продажу.\n";
+	cout << "\t4. Приобрести файл.\n";
+	cout << "\t5. Посмотреть файлы в открытом доступе.\n";
 	cout << "\t0. Выход из аккаунта пользователя.\n";
 	cout << "Ваш выбор: ";
 	while (!(cin >> sw) || sw < 0 || sw > 4 || cin.peek() != '\n') {
@@ -214,6 +210,7 @@ int main() {
 	filesystem::path fkeyname = "C:\\AMFS\\key.dat";
 	filesystem::path fadminsname = "C:\\AMFS\\admins.dat";
 	filesystem::path fusersname = "C:\\AMFS\\users.dat";
+	filesystem::path ffilesname = "C:\\AMFS\\files.dat";
 	/* Создание папки с системными файлами и файла с ключом доступа */
 	if (!(filesystem::exists(directory))) {
 		filesystem::create_directory(directory);
@@ -245,10 +242,11 @@ int main() {
 	vector<shared_ptr<Admin>> allAdmins;
 	vector<shared_ptr<MediaFile>> allFiles; /* Загрузить из файла */
 	vector<shared_ptr<Purchase>> allpurchases; /* Загрузить из файла */
-	vector<shared_ptr<MediaFile>> allUnmoderingFiles; /* Можно сделать не с вектором, а с очередью */ /* Загрузить из файла */
+	queue<shared_ptr<MediaFile>> allUnmoderingFiles; /* Можно сделать не с вектором, а с очередью */ /* Загрузить из файла */
 	/* Загрузка данных из файла */
 	Admin::loadAdminsFromFile(allAdmins, fadminsname);
 	User::loadUsersFromFile(allUsers, fusersname);
+	MediaFileFabric::loadMediaFilesFromFile(allUsers, allFiles, ffilesname);
 	/* Остальной код */
 	do {
 		system("cls");
@@ -296,11 +294,17 @@ int main() {
 					wait();
 					break;
 				}
-				case 3: cout << "В разработке...\n";
+				case 3: {
+					shared_ptr<MediaFile> file = currentUser->saleMediaFile();
+					if (file) allUnmoderingFiles.push(file);
+					wait();
+					break;
+				}
+				case 4: cout << "В разработке...\n";
 					wait();
 					/* Приобрести файл */
 					break;
-				case 4: cout << "В разработке...\n";
+				case 5: cout << "В разработке...\n";
 					wait();
 					/* Посмотреть файлы в открытом доступе */
 					break;
@@ -316,6 +320,7 @@ int main() {
 			/* Сохранение всех файлов */
 			Admin::saveAdminsToFile(allAdmins, fadminsname);
 			User::saveUsersToFile(allUsers, fusersname);
+			MediaFileFabric::saveMediaFilesToFile(allFiles, ffilesname);
 			cout << "Программа завершена!\n";
 			return 0;
 		}

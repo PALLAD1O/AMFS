@@ -7,6 +7,7 @@ class ExclusiveVideo : public VideoFile {
 public:
 	ExclusiveVideo(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Width, int Height, int BuyerId);
 	ExclusiveVideo(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height);
+	ExclusiveVideo(const VideoFile& baseFile, int Price);
 	ExclusiveVideo(const ExclusiveVideo& other);
 	~ExclusiveVideo();
 

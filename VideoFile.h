@@ -1,6 +1,6 @@
 ﻿#pragma once
-#include "User.h"
 #include "MediaFile.h"
+class User;
 class VideoFile : public MediaFile {
 protected:
 	int fileSize;
@@ -25,5 +25,5 @@ public:
 	void setWidth(int Width);
 	void setHeight(int Height);
 
-	std::shared_ptr<MediaFile>& createMediaFile(const shared_ptr<User>& user) override;
+	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

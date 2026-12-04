@@ -1,8 +1,8 @@
-﻿#include <iostream>
-#include "StockVideo.h"
+﻿#include "StockVideo.h"
 using namespace std;
-StockVideo::StockVideo(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Width, int Height, int DownloadCount, bool IsRoyaltyFree) : VideoFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Duration, Width, Height), status(Status), price(Price), downloadCount(DownloadCount), isRoyaltyFree(IsRoyaltyFree) {}
-StockVideo::StockVideo(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height, bool IsRoyaltyFree) : VideoFile(Title, Author, FileSize, OwnerId, Duration, Width, Height), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {}
+StockVideo::StockVideo(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Width, int Height, int DownloadCount, bool IsRoyaltyFree) : VideoFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Duration, Width, Height), status(Status), price(Price), downloadCount(DownloadCount), isRoyaltyFree(IsRoyaltyFree) {}
+StockVideo::StockVideo(string Title, string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height, bool IsRoyaltyFree) : VideoFile(Title, Author, FileSize, OwnerId, Duration, Width, Height), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {}
+StockVideo::StockVideo(const VideoFile& baseFile, int Price, bool IsRoyaltyFree) : VideoFile(baseFile), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {}
 StockVideo::StockVideo(const StockVideo& other) : VideoFile(other), status(other.status), price(other.price), downloadCount(other.downloadCount), isRoyaltyFree(other.isRoyaltyFree) {}
 StockVideo::~StockVideo() {}
 
@@ -16,3 +16,20 @@ void StockVideo::setModerationStatus(ModerationStatus Status) { status = Status;
 void StockVideo::setPrice(int Price) { price = Price; }
 void StockVideo::setDownloadCount(int DownloadCount) { downloadCount = DownloadCount; }
 void StockVideo::setIsRoyaltyFree(bool IsRoyaltyFree) { isRoyaltyFree = IsRoyaltyFree; }
+
+void StockVideo::saveMediaFileToFile(ofstream& ffiles) const {
+	ffiles << "STOCK_VIDEO\t";
+	ffiles << id << "\t";
+	ffiles << title << "\t";
+	ffiles << author << "\t";
+	ffiles << uploadDate << "\t";
+	ffiles << ownerId << "\t";
+	ffiles << fileSize << "\t";
+	ffiles << width << "\t";
+	ffiles << height << "\t";
+	ffiles << duration << "\t";
+	ffiles << static_cast<int>(status) << "\t";
+	ffiles << price << "\t";
+	ffiles << downloadCount << "\t";
+	ffiles << isRoyaltyFree << "\n";
+}

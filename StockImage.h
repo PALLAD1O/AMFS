@@ -8,6 +8,7 @@ class StockImage : public ImageFile {
 public:
 	StockImage(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Width, int Height, ColorModel ColorModel, int DownloadCount, bool IsRoyaltyFree);
 	StockImage(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Width, int Height, ColorModel ColorModel, bool IsRoyaltyFree);
+	StockImage(const ImageFile& baseFile, int Price, bool IsRoyaltyFree);
 	StockImage(const StockImage& other);
 	~StockImage();
 
@@ -21,4 +22,6 @@ public:
 	void setPrice(int Price);
 	void setDownloadCount(int DownloadCount);
 	void setIsRoyaltyFree(bool IsRoyaltyFree);
+
+	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

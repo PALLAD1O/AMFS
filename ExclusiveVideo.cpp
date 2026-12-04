@@ -1,8 +1,8 @@
-﻿#include <iostream>
-#include "ExclusiveVideo.h"
+﻿#include "ExclusiveVideo.h"
 using namespace std;
 ExclusiveVideo::ExclusiveVideo(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Width, int Height, int BuyerId) : VideoFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Duration, Width, Height), status(Status), price(Price), buyerId(BuyerId) {}
-ExclusiveVideo::ExclusiveVideo(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height) : VideoFile(Title, Author, FileSize, OwnerId, Duration, Width, Height), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
+ExclusiveVideo::ExclusiveVideo(string Title, string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height) : VideoFile(Title, Author, FileSize, OwnerId, Duration, Width, Height), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
+ExclusiveVideo::ExclusiveVideo(const VideoFile& baseFile, int Price) : VideoFile(baseFile), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
 ExclusiveVideo::ExclusiveVideo(const ExclusiveVideo& other) : VideoFile(other), status(other.status), price(other.price), buyerId(other.buyerId) {}
 ExclusiveVideo::~ExclusiveVideo() {}
 

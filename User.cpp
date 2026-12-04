@@ -4,6 +4,7 @@
 #include <cmath>
 #include <conio.h>
 #include "User.h"
+#include "MediaFileFabric.h"
 using namespace std;
 
 string cinPassword();
@@ -28,9 +29,9 @@ string User::getSecurePassword() const {
 }
 float User::getBalance() const { return balance / 100.0; }
 bool User::getIsBlocked() const { return isBlocked; }
-const vector<shared_ptr<MediaFile>>& User::getPurchasedFiles_ref() const { return purchasedFiles; }
+vector<shared_ptr<MediaFile>>& User::getPurchasedFiles_ref() { return purchasedFiles; }
 int User::getPurchasedFilesCount() const { return purchasedFiles.size(); }
-const vector<shared_ptr<MediaFile>>& User::getUploadedFiles_ref() const { return uploadedFiles; }
+vector<shared_ptr<MediaFile>>& User::getUploadedFiles_ref() { return uploadedFiles; }
 int User::getUploadedFilesCount() const { return uploadedFiles.size(); }
 int User::getSoldFilesCount() const { return 0; } /* Подсчитывать количество проданных файлов */
 
@@ -239,17 +240,17 @@ shared_ptr<User> User::userProfile(vector<shared_ptr<User>>& users, shared_ptr<U
 			break;
 		case 3:
 		{
-			float funds;
+			float funds_float;
 			cout << "Введите сумму пополнения: ";
-			while (!(cin >> funds) ||cin.peek() != '\n') {
+			while (!(cin >> funds_float) ||cin.peek() != '\n') {
 				cout << "Ошибка ввода, повторите попытку: ";
 				cin.clear();
 				cin.ignore(1000, '\n');
 			}
 			cin.ignore();
-			funds = round(funds * 100);
+			int funds = round(funds_float * 100);
 			if (topUpBalance(funds)) {
-				cout << "Баланс успешно пополнен на " << funds / 100 << " рублей!\n";
+				cout << "Баланс успешно пополнен на " << funds / 100.0 << " рублей!\n";
 				wait();
 			} else {
 				cout << "Ошибка пополнения! Нельзя положить отрицательное количество средств на счёт.\n";
@@ -259,17 +260,17 @@ shared_ptr<User> User::userProfile(vector<shared_ptr<User>>& users, shared_ptr<U
 		}
 		case 4: 
 		{
-			float moneyAmount;
+			float moneyAmount_float;
 			cout << "Введите количество средств, которое вы хотите вывести: ";
-			while (!(cin >> moneyAmount) || cin.peek() != '\n') {
+			while (!(cin >> moneyAmount_float) || cin.peek() != '\n') {
 				cout << "Ошибка ввода, повторите попытку: ";
 				cin.clear();
 				cin.ignore(1000, '\n');
 			}
 			cin.ignore();
-			int moneyAmountInt = round(moneyAmount * 100);
-			if (withdrawMoney(moneyAmountInt)) {
-				cout << "Вы сняли с баланса " << moneyAmountInt / 100.0 << " рублей!\n";
+			int moneyAmount = round(moneyAmount_float * 100);
+			if (withdrawMoney(moneyAmount)) {
+				cout << "Вы сняли с баланса " << moneyAmount / 100.0 << " рублей!\n";
 				wait();
 			} else {
 				cout << "Ошибка снятия денег с баланса! Нельзя снять средств больше, чем есть на балансе, или отрицательное количество.\n";
@@ -285,7 +286,51 @@ shared_ptr<User> User::userProfile(vector<shared_ptr<User>>& users, shared_ptr<U
 	}
 }
 
-void User::buyMediaFile(User& user, Catalog& catalog) {
+int User::viewUploadedFiles() const {
+	cout << setfill('-') << "+" << setw(143) << "+" << "\n" << setfill(' ');
+	cout << left << "|" << setw(141) << /* 38 пробелов */ "                                      Все файлы пользователя " << login << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(49) << "+" << setw(13) << "+" << setw(13) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	cout << left << "|" << setw(5) << "Номер" << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(48) << /* 21 пробел */ "                     Название" << "|" << setw(48) << /* по 3 пробела */ "   Автор   " << "|" << setw(12) << "    Дата    " << "|" << setw(12) << "  Продажа   " << "|" << setw(7) << "Продано" << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(49) << "+" << setw(13) << "+" << setw(13) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	for (int i = 0; i < getUploadedFilesCount(); i++) {
+		cout << left << "|" << setw(5) << i + 1 << "|" << setw(4) << uploadedFiles[i]->getId() << "|" << setw(48) << uploadedFiles[i]->getTitle() << "|" << setw(48) << uploadedFiles[i]->getAuthor() << "|" << setw(12) << uploadedFiles[i]->getUploadDate() << "|";
+		if (uploadedFiles[i]->getLicenseType() == LicenseType::STOCK) {
+			cout << setw(12) << "    Сток    " << "|";
+		} else if (uploadedFiles[i]->getLicenseType() == LicenseType::EXCLUSIVE) {
+			cout << setw(12) << " Эксклюзив  " << "|";
+		} else {
+			cout << setw(12) << "Не продаётся" << "|";
+		}
+		cout << setw(7) << uploadedFiles[i]->getSoldMediaFileCount() << "|" << "\n" << right;
+	}
+	if (getUploadedFilesCount() == 0) {
+		cout << left << "|" << setw(143) << "Нет ни одного загруженного файла" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(143) << "+" << "\n" << setfill(' ');
+	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(49) << "+" << setw(13) << "+" << setw(13) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	return getUploadedFilesCount();
+}
+shared_ptr<MediaFile> User::saleMediaFile() {
+	int sw, uploadedFilesCount = viewUploadedFiles();
+	cout << left << "|" << setw(5) << "  0  " << "|" << setw(136) << "Отмена" << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(143) << "+" << "\n" << setfill(' ');
+	cout << "Выберите номер медиафайла: ";
+	while (!(cin >> sw) || sw < 0 || sw > uploadedFilesCount || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	if (sw == 0) {
+		cout << "Вы отменили выбор!\n";
+		return nullptr;
+	}
+	if (uploadedFiles[sw - 1]->getLicenseType() != LicenseType::NULLTYPE) {
+		cout << "Этот файл уже выставлен на продажу!\n";
+		return nullptr;
+	}
+	uploadedFiles[sw - 1] = MediaFileFabric::convertToSale(uploadedFiles[sw-1]);
+	return uploadedFiles[sw - 1];
+}
+/* Улучшить */void User::buyMediaFile(User& user, Catalog& catalog) {
 	int mediaFileId;
 	cout << "Введите ID медиафайла: ";
 	while (!(cin >> mediaFileId) || mediaFileId < 0 || mediaFileId > MediaFile::getMediaFileCount()) {
@@ -306,7 +351,13 @@ void User::buyMediaFile(User& user, Catalog& catalog) {
 void User::saveUsersToFile(const std::vector<std::shared_ptr<User>>& users, const filesystem::path fusersname) {
 	ofstream fusers;
 	fusers.open(fusersname, ios::out);
-	for (const shared_ptr<User>& user : users) fusers << user->getUserId() << "\t" << user->getLogin() << "\t" << user->getPassword() << "\t" << user->getBalance() << "\t" << user->getIsBlocked() << "\n";
+	for (const shared_ptr<User>& user : users) {
+		fusers << user->getUserId() << "\t";
+		fusers << user->getLogin() << "\t";
+		fusers << user->getPassword() << "\t";
+		fusers << user->getBalance() << "\t";
+		fusers << user->getIsBlocked() << "\n";
+	}
 	fusers.close();
 }
 void User::loadUsersFromFile(vector<shared_ptr<User>>& users, const filesystem::path fusersname) {

@@ -1,4 +1,4 @@
-﻿#include <iostream>
+﻿#include "User.h"
 #include "AudioFile.h"
 using namespace std;
 AudioFile::AudioFile(int Id, string Title, string Author, int FileSize, string UploadDate, int OwnerId, int Duration, int Bitrate, string Genre) : MediaFile(Id, Title, Author, UploadDate, OwnerId), fileSize(FileSize), duration(Duration), bitrate(Bitrate), genre(Genre) {}
@@ -18,44 +18,15 @@ void AudioFile::setDuration(int Duration) { duration = Duration; }
 void AudioFile::setBitrate(int Bitrate) { bitrate = Bitrate; }
 void AudioFile::setGenre(string Genre) { genre = Genre; }
 
-shared_ptr<MediaFile>& AudioFile::createMediaFile(const shared_ptr<User>& user) {
-	int duration, bitrate;
-	string title, author, genre;
-	cout << "Введите название аудио: ";
-	do {
-		getline(cin, title);
-		if (title == "") {
-			cout << "Введите корректное название: ";
-		}
-	} while (title == "");
-	cout << "Введите имя (псевдоним) автора аудио: ";
-	do {
-		getline(cin, author);
-		if (author == "") {
-			cout << "Введите корректное имя: ";
-		}
-	} while (author == "");
-	cout << "Введите продолжительность аудио в секундах: ";
-	while (!(cin >> duration) || duration <= 0 || cin.peek() != '\n') {
-		cout << "Ошибка ввода, повторите попытку: ";
-		cin.clear();
-		cin.ignore(1000, '\n');
-	}
-	cout << "Введите битрейт в кбит/с: ";
-	while (!(cin >> bitrate) || bitrate <= 0 || cin.peek() != '\n') {
-		cout << "Ошибка ввода, повторите попытку: ";
-		cin.clear();
-		cin.ignore(1000, '\n');
-	}
-	cin.ignore();
-	cout << "Введите жанр: ";
-	do {
-		getline(cin, genre);
-		if (genre == "") {
-			cout << "Введите корректное название: ";
-		}
-	} while (genre == "");
-	int fileSize = duration * bitrate;
-	shared_ptr<MediaFile> newAudioFile(new AudioFile(title, author, fileSize, user->getUserId(), duration, bitrate, genre));
-	return newAudioFile;
+void AudioFile::saveMediaFileToFile(ofstream& ffiles) const {
+	ffiles << "AUDIO_FILE\t";
+	ffiles << id << "\t";
+	ffiles << title << "\t";
+	ffiles << author << "\t";
+	ffiles << uploadDate << "\t";
+	ffiles << ownerId << "\t";
+	ffiles << fileSize << "\t";
+	ffiles << duration << "\t";
+	ffiles << bitrate << "\t";
+	ffiles << genre << "\t";
 }
