@@ -44,13 +44,12 @@
 #include "Enums.h"
 #include "User.h"
 #include "Admin.h"
-#include "Catalog.h"
 #include "Purchase.h"
 #include "MediaFileFabric.h"
 using namespace std;
 void wait() {
 	char ch;
-	cout << "Нажмите любую клавишу для продолжения...\n";
+	cout << "Нажмите любую клавишу для продолжения...";
 	ch = _getch();
 }
 string cinPassword() {
@@ -69,6 +68,16 @@ string cinPassword() {
 	}
 	cout << "\n";
 	return cin_password;
+}
+string getCurrentDate() {
+	string date, day, month, year;
+	SYSTEMTIME st;
+	GetLocalTime(&st);
+	day = (st.wDay < 10 ? "0" : "") + to_string(st.wDay);
+	month = (st.wMonth < 10 ? "0" : "") + to_string(st.wMonth);
+	year = to_string(st.wYear);
+	date = day + "." + month + "." + year;
+	return date;
 }
 static int mainMenu() {
 	int sw;
@@ -159,7 +168,7 @@ static int userMenu(const shared_ptr<User>& currentUser) {
 	cout << "\t5. Посмотреть файлы в открытом доступе.\n";
 	cout << "\t0. Выход из аккаунта пользователя.\n";
 	cout << "Ваш выбор: ";
-	while (!(cin >> sw) || sw < 0 || sw > 4 || cin.peek() != '\n') {
+	while (!(cin >> sw) || sw < 0 || sw > 5 || cin.peek() != '\n') {
 		cout << "Ошибка ввода, повторите попытку: ";
 		cin.clear();
 		cin.ignore(1000, '\n');
@@ -195,7 +204,8 @@ int main() {
 	filesystem::path fusersname = "C:\\AMFS\\users.dat";
 	filesystem::path ffilesname = "C:\\AMFS\\files.dat";
 	filesystem::path funmoderingname = "C:\\AMFS\\unmodering.dat";
-	/* Создание папки с системными файлами и файла с ключом доступа */
+	filesystem::path fcatalogname = "C:\\AMFS\\catalog.dat";
+	/* Создание папки с системными файлами и файлов */
 	if (!(filesystem::exists(directory))) {
 		filesystem::create_directory(directory);
 		SetFileAttributesW(directory.c_str(), FILE_ATTRIBUTE_HIDDEN);
@@ -241,40 +251,51 @@ int main() {
 		funmodering.open(ffilesname, ios::out);
 		funmodering.close();
 	}
+	if (!(filesystem::exists(fcatalogname))) {
+		ofstream fcatalog;
+		fcatalog.open(ffilesname, ios::out);
+		fcatalog.close();
+	}
 	/* Все контейнеры */
 	vector<shared_ptr<User>> allUsers;
 	vector<shared_ptr<Admin>> allAdmins;
 	vector<shared_ptr<MediaFile>> allFiles;
-	vector<shared_ptr<Purchase>> allpurchases; /* Загрузить из файла */
-	queue<shared_ptr<MediaFile>> allUnmoderingFiles;
+	vector<shared_ptr<Purchase>> allPurchases; /* Загрузить из файла */
+	queue<shared_ptr<MediaFile>> allUncheckedFiles;
+	vector<shared_ptr<MediaFile>> catalog;
 	/* Загрузка данных из файла */
 	Admin::loadAdminsFromFile(allAdmins, fadminsname);
 	User::loadUsersFromFile(allUsers, fusersname);
 	MediaFileFabric::loadMediaFilesFromFile(allUsers, allFiles, ffilesname);
-	MediaFileFabric::loadMediaFilesFromFile(allUsers, allUnmoderingFiles, ffilesname);
+	MediaFileFabric::loadMediaFilesFromFile(allUsers, allUncheckedFiles, funmoderingname);
+	MediaFileFabric::loadMediaFilesFromFile(allUsers, catalog, fcatalogname);
 	/* Остальной код */
 	do {
 		system("cls");
 		cout << "\t\tДобро пожаловать в автоматизированную систему купли-продажи медиафайлов!\n\n";
 		switch (mainMenu()) {
-		case 1: {
+		case 1: /* Аккаунт администратора */
+		{
 			shared_ptr<Admin> currentAdmin = Admin::adminAuthorization(allAdmins, fkeyname);
 			while (currentAdmin) {
 				system("cls");
 				switch (administratorMenu(currentAdmin)) {
-				case 1: currentAdmin = currentAdmin->adminProfile(allAdmins, currentAdmin, fkeyname);
+				case 1: /* Профиль администратора */
+					currentAdmin = currentAdmin->adminProfile(allAdmins, currentAdmin, fkeyname);
 					break;
-				case 2: cout << "В разработке...\n";
+				case 2: /* Файлы, ожидающие модерации */
+					Admin::uncheckedFilesTable(allUncheckedFiles);
 					wait();
-					/* Файлы, ожидающие модерации */
 					break;
-				case 3: cout << "В разработке...\n";
+				case 3: /* Модерация файлов */
+					currentAdmin->checkFiles(allUncheckedFiles, catalog);
 					wait();
-					/* Модерация файлов */
 					break;
-				case 4: Admin::userManagement(allUsers, fkeyname);
+				case 4: /* Управление пользователями */
+					Admin::userManagement(allUsers, fkeyname);
 					break;
-				case 0:	currentAdmin = nullptr;
+				case 0:	/* Выход из аккаунта администратора */
+					currentAdmin = nullptr;
 					cout << "Вы вышли из аккаунта!\n";
 					wait();
 					break;
@@ -282,14 +303,17 @@ int main() {
 			}
 			break;
 		}
-		case 2: {
+		case 2: /* Аккаунт пользователя */
+		{
 			shared_ptr<User> currentUser = User::userAuthorization(allUsers);
 			while (currentUser) {
 				system("cls");
 				switch (userMenu(currentUser)) {
-				case 1: currentUser = currentUser->userProfile(allUsers, currentUser);
+				case 1: /* Профиль пользователя */
+					currentUser = currentUser->userProfile(allUsers, currentUser);
 					break;
-				case 2: {
+				case 2: /* Загрузить файл */
+				{
 					shared_ptr<MediaFile> newMediaFile = MediaFileFabric::makeMediaFile(currentUser);
 					if (!newMediaFile) {
 						break;
@@ -299,24 +323,26 @@ int main() {
 					wait();
 					break;
 				}
-				case 3: {
+				case 3: /* Выставить файл на продажу */
+				{
 					shared_ptr<MediaFile> file = currentUser->saleMediaFile();
 					if (file) {
-						allUnmoderingFiles.push(file);
+						allUncheckedFiles.push(file);
 						allFiles[file->getId() - 1] = file;
 					}
 					wait();
 					break;
 				}
-				case 4: cout << "В разработке...\n";
+				case 4: /* Приобрести файл */
+					cout << "В разработке...\n";
 					wait();
-					/* Приобрести файл */
 					break;
-				case 5: cout << "В разработке...\n";
+				case 5: /* Посмотреть файлы в открытом доступе */
+					cout << "В разработке...\n";
 					wait();
-					/* Посмотреть файлы в открытом доступе */
 					break;
-				case 0:	currentUser = nullptr;
+				case 0:	/* Выход из аккаунта пользователя */
+					currentUser = nullptr;
 					cout << "Вы вышли из аккаунта!\n";
 					wait();
 					break;
@@ -324,12 +350,14 @@ int main() {
 			}
 			break;
 		}
-		case 0: cout << "\tВыход из системы...\n";
+		case 0: /* Завершение программы */
+			cout << "\tВыход из системы...\n";
 			/* Сохранение всех файлов */
 			Admin::saveAdminsToFile(allAdmins, fadminsname);
 			User::saveUsersToFile(allUsers, fusersname);
 			MediaFileFabric::saveMediaFilesToFile(allFiles, ffilesname);
-			MediaFileFabric::saveMediaFilesToFile(allUnmoderingFiles, funmoderingname);
+			MediaFileFabric::saveMediaFilesToFile(allUncheckedFiles, funmoderingname);
+			MediaFileFabric::saveMediaFilesToFile(catalog, fcatalogname);
 			cout << "Программа завершена!\n";
 			return 0;
 		}

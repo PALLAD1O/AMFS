@@ -18,10 +18,12 @@ public:
 	bool getIsRoyaltyFree() const;
 	LicenseType getLicenseType() const override;
 
-	void setModerationStatus(ModerationStatus Status);
 	void setPrice(int Price);
 	void setDownloadCount(int DownloadCount);
 	void setIsRoyaltyFree(bool IsRoyaltyFree);
+	void setModerationStatus(ModerationStatus status) override;
+
+	void informationToCheck() const override;
 
 	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

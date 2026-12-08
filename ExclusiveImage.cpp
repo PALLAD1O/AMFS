@@ -1,4 +1,5 @@
-﻿#include "ExclusiveImage.h"
+﻿#include <iostream>
+#include "ExclusiveImage.h"
 using namespace std;
 ExclusiveImage::ExclusiveImage(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Width, int Height, ColorModel ColorModel, int BuyerId) : ImageFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Width, Height, ColorModel), status(Status), price(Price), buyerId(BuyerId) {}
 ExclusiveImage::ExclusiveImage(string Title, string Author, int Price, int FileSize, int OwnerId, int Width, int Height, ColorModel ColorModel) : ImageFile(Title, Author, FileSize, OwnerId, Width, Height, ColorModel), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
@@ -14,6 +15,22 @@ LicenseType ExclusiveImage::getLicenseType() const { return LicenseType::EXCLUSI
 void ExclusiveImage::setModerationStatus(ModerationStatus Status) { status = Status; }
 void ExclusiveImage::setPrice(int Price) { price = Price; }
 void ExclusiveImage::setBuyerId(int BuyerId) { buyerId = BuyerId; }
+
+void ExclusiveImage::informationToCheck() const {
+	cout << "Название: " << getTitle() << "\n";
+	cout << "Автор: " << getAuthor() << "\n";
+	cout << "Дата загрузки: " << getUploadDate() << "\n";
+	cout << "ID владельца: " << getOwnerId() << "\n";
+	cout << "Ширина (px): " << getWidth() << "\n";
+	cout << "Высота (px): " << getHeight() << "\n";
+	cout << "Цветовая модель: ";
+	if (getColorModel() == ColorModel::RGB) cout << "RGB\n";
+	else if (getColorModel() == ColorModel::CMYK) cout << "CMYK\n";
+	else if (getColorModel() == ColorModel::HSBHSV) cout << "HSB/HSV\n";
+	cout << "Размер (Мб): " << getFileSize() << "\n";
+	cout << "Тип лицензии по кругу лиц: Эксклюзивная" << "\n";
+	cout << "Цена (BYN): " << getPrice() << "\n";
+}
 
 void ExclusiveImage::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << "EXCLUSIVE_IMAGE\t";

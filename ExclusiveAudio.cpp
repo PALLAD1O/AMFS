@@ -1,4 +1,5 @@
-﻿#include "ExclusiveAudio.h"
+﻿#include <iostream>
+#include "ExclusiveAudio.h"
 using namespace std;
 ExclusiveAudio::ExclusiveAudio(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Bitrate, string Genre, int BuyerId) : AudioFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Duration, Bitrate, Genre), status(Status), price(Price), buyerId(BuyerId) {}
 ExclusiveAudio::ExclusiveAudio(string Title, string Author, int Price, int FileSize, int OwnerId, int Duration, int Bitrate, string Genre) : AudioFile(Title, Author, FileSize, OwnerId, Duration, Bitrate, Genre), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
@@ -14,6 +15,19 @@ LicenseType ExclusiveAudio::getLicenseType() const { return LicenseType::EXCLUSI
 void ExclusiveAudio::setModerationStatus(ModerationStatus Status) { status = Status; }
 void ExclusiveAudio::setPrice(int Price) { price = Price; }
 void ExclusiveAudio::setBuyerId(int BuyerId) { buyerId = BuyerId; }
+
+void ExclusiveAudio::informationToCheck() const {
+	cout << "Название: " << getTitle() << "\n";
+	cout << "Автор: " << getAuthor() << "\n";
+	cout << "Дата загрузки: " << getUploadDate() << "\n";
+	cout << "ID владельца: " << getOwnerId() << "\n";
+	cout << "Длительность (с): " << getDuration() << "\n";
+	cout << "Битрейт (Кбит/с): " << getBitrate() << "\n";
+	cout << "Размер (Мб): " << getFileSize() << "\n";
+	cout << "Жанр: " << getGenre() << "\n";
+	cout << "Тип лицензии по кругу лиц: Эксклюзивная" << "\n";
+	cout << "Цена (BYN): " << getPrice() << "\n";
+}
 
 void ExclusiveAudio::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << "EXCLUSIVE_AUDIO\t";

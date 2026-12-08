@@ -1,19 +1,9 @@
 ﻿#include <iostream>
 #include <iomanip>
-#include <chrono>
-#include <ctime>
 #include "User.h"
 #include "MediaFile.h"
 using namespace std;
-string getCurrentDate() {
-	/* Да, это ИИ подсказал */
-	time_t now = time(nullptr);
-	tm localTime;
-	localtime_s(&localTime, &now);
-	char buffer[11];
-	strftime(buffer, sizeof(buffer), "%d.%m.%Y", &localTime);
-	return string(buffer);
-}
+string getCurrentDate();
 MediaFile::MediaFile(int Id, string Title, string Author, string UploadDate, int OwnerId) : id(Id), title(Title), author(Author), uploadDate(UploadDate), ownerId(OwnerId) {
 	mediaFileCount++;
 }

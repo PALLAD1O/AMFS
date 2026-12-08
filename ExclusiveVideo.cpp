@@ -1,4 +1,5 @@
-﻿#include "ExclusiveVideo.h"
+﻿#include <iostream>
+#include "ExclusiveVideo.h"
 using namespace std;
 ExclusiveVideo::ExclusiveVideo(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Width, int Height, int BuyerId) : VideoFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Duration, Width, Height), status(Status), price(Price), buyerId(BuyerId) {}
 ExclusiveVideo::ExclusiveVideo(string Title, string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height) : VideoFile(Title, Author, FileSize, OwnerId, Duration, Width, Height), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
@@ -14,6 +15,19 @@ LicenseType ExclusiveVideo::getLicenseType() const { return LicenseType::EXCLUSI
 void ExclusiveVideo::setModerationStatus(ModerationStatus Status) { status = Status; }
 void ExclusiveVideo::setPrice(int Price) { price = Price; }
 void ExclusiveVideo::setBuyerId(int BuyerId) { buyerId = BuyerId; }
+
+void ExclusiveVideo::informationToCheck() const {
+	cout << "Название: " << getTitle() << "\n";
+	cout << "Автор: " << getAuthor() << "\n";
+	cout << "Дата загрузки: " << getUploadDate() << "\n";
+	cout << "ID владельца: " << getOwnerId() << "\n";
+	cout << "Ширина (px): " << getWidth() << "\n";
+	cout << "Высота (px): " << getHeight() << "\n";
+	cout << "Длительность (с): " << getDuration() << "\n";
+	cout << "Размер (Мб): " << getFileSize() << "\n";
+	cout << "Тип лицензии по кругу лиц: Эксклюзивная" << "\n";
+	cout << "Цена (BYN): " << getPrice() << "\n";
+}
 
 void ExclusiveVideo::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << "EXCLUSIVE_VIDEO\t";

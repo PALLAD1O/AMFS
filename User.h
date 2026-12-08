@@ -6,7 +6,6 @@
 #include <vector>
 #include <memory>
 #include "MediaFile.h"
-#include "Catalog.h"
 class User {
 	inline static int usersCount = 0;
 	int userId;
@@ -54,7 +53,7 @@ public:
 
 	int viewUploadedFiles() const;
 	std::shared_ptr<MediaFile> saleMediaFile();
-	void buyMediaFile(User& user, Catalog& catalog);
+	void buyMediaFile(User& user, std::vector<std::shared_ptr<MediaFile>>& catalog);
 
 	static void saveUsersToFile(const std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fusersname);
 	static void loadUsersFromFile(std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fusersname);

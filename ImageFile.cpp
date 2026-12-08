@@ -17,6 +17,13 @@ void ImageFile::setFileSize(int FileSize) { fileSize = FileSize; }
 void ImageFile::setWidth(int Width) { width = Width; }
 void ImageFile::setHeight(int Height) { height = Height; }
 void ImageFile::setColorModel(ColorModel ColorModel) { colorModel = ColorModel; }
+void ImageFile::setModerationStatus(ModerationStatus status) {
+	cout << "Это нельзя было вызывать!\n";
+}
+
+void ImageFile::informationToCheck() const {
+	cout << "Это нельзя было вызывать!\n";
+}
 
 void ImageFile::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << "IMAGE_FILE\t";

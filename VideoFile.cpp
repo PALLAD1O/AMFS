@@ -17,6 +17,13 @@ void VideoFile::setFileSize(int FileSize) { fileSize = FileSize; }
 void VideoFile::setDuration(int Duration) { duration = Duration; }
 void VideoFile::setWidth(int Width) { width = Width; }
 void VideoFile::setHeight(int Height) { height = Height; }
+void VideoFile::setModerationStatus(ModerationStatus status) {
+	cout << "Это нельзя было вызывать!\n";
+}
+
+void VideoFile::informationToCheck() const {
+	cout << "Это нельзя было вызывать!\n";
+}
 
 void VideoFile::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << "VIDEO_FILE\t";

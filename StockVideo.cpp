@@ -1,4 +1,5 @@
-﻿#include "StockVideo.h"
+﻿#include <iostream>
+#include "StockVideo.h"
 using namespace std;
 StockVideo::StockVideo(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Width, int Height, int DownloadCount, bool IsRoyaltyFree) : VideoFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Duration, Width, Height), status(Status), price(Price), downloadCount(DownloadCount), isRoyaltyFree(IsRoyaltyFree) {}
 StockVideo::StockVideo(string Title, string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height, bool IsRoyaltyFree) : VideoFile(Title, Author, FileSize, OwnerId, Duration, Width, Height), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {}
@@ -16,6 +17,19 @@ void StockVideo::setModerationStatus(ModerationStatus Status) { status = Status;
 void StockVideo::setPrice(int Price) { price = Price; }
 void StockVideo::setDownloadCount(int DownloadCount) { downloadCount = DownloadCount; }
 void StockVideo::setIsRoyaltyFree(bool IsRoyaltyFree) { isRoyaltyFree = IsRoyaltyFree; }
+
+void StockVideo::informationToCheck() const {
+	cout << "Название: " << getTitle() << "\n";
+	cout << "Автор: " << getAuthor() << "\n";
+	cout << "Дата загрузки: " << getUploadDate() << "\n";
+	cout << "ID владельца: " << getOwnerId() << "\n";
+	cout << "Ширина (px): " << getWidth() << "\n";
+	cout << "Высота (px): " << getHeight() << "\n";
+	cout << "Длительность (с): " << getDuration() << "\n";
+	cout << "Размер (Мб): " << getFileSize() << "\n";
+	cout << "Тип лицензии по кругу лиц: Стоковая" << "\n";
+	cout << "Цена (BYN): " << getPrice() << "\n";
+}
 
 void StockVideo::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << "STOCK_VIDEO\t";

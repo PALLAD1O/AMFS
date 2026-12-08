@@ -35,8 +35,10 @@ public:
 	void setAuthor(std::string Author);
 	void setUploadDate(std::string UploadDate);
 	void setOwnerId(int OwnerId);
+	virtual void setModerationStatus(ModerationStatus status) = 0;
 
 	static int mediaFilesTable(const std::vector<std::shared_ptr<MediaFile>>& mediaFiles);
+	virtual void informationToCheck() const = 0;
 
 	virtual void saveMediaFileToFile(std::ofstream& ffiles) const = 0;
 	static std::shared_ptr<MediaFile> loadMediaFileFromFile(std::ifstream& ffiles);

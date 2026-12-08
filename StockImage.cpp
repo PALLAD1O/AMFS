@@ -1,4 +1,5 @@
-﻿#include "StockImage.h"
+﻿#include <iostream>
+#include "StockImage.h"
 using namespace std;
 StockImage::StockImage(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Width, int Height, ColorModel ColorModel, int DownloadCount, bool IsRoyaltyFree) : ImageFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Width, Height, ColorModel), status(Status), price(Price), downloadCount(DownloadCount), isRoyaltyFree(IsRoyaltyFree) {}
 StockImage::StockImage(string Title, string Author, int Price, int FileSize, int OwnerId, int Width, int Height, ColorModel ColorModel, bool IsRoyaltyFree) : ImageFile(Title, Author, FileSize, OwnerId, Width, Height, ColorModel), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {}
@@ -16,6 +17,22 @@ void StockImage::setModerationStatus(ModerationStatus Status) { status = Status;
 void StockImage::setPrice(int Price) { price = Price; }
 void StockImage::setDownloadCount(int DownloadCount) { downloadCount = DownloadCount; }
 void StockImage::setIsRoyaltyFree(bool IsRoyaltyFree) { isRoyaltyFree = IsRoyaltyFree; }
+
+void StockImage::informationToCheck() const {
+	cout << "Название: " << getTitle() << "\n";
+	cout << "Автор: " << getAuthor() << "\n";
+	cout << "Дата загрузки: " << getUploadDate() << "\n";
+	cout << "ID владельца: " << getOwnerId() << "\n";
+	cout << "Ширина (px): " << getWidth() << "\n";
+	cout << "Высота (px): " << getHeight() << "\n";
+	cout << "Цветовая модель: ";
+	if (getColorModel() == ColorModel::RGB) cout << "RGB\n";
+	else if (getColorModel() == ColorModel::CMYK) cout << "CMYK\n";
+	else if (getColorModel() == ColorModel::HSBHSV) cout << "HSB/HSV\n";
+	cout << "Размер (Мб): " << getFileSize() << "\n";
+	cout << "Тип лицензии по кругу лиц: Стоковая" << "\n";
+	cout << "Цена (BYN): " << getPrice() << "\n";
+}
 
 void StockImage::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << "STOCK_IMAGE\t";

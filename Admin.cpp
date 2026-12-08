@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <conio.h>
 #include "Admin.h"
+#include "Enums.h"
 using namespace std;
 
 string cinPassword();
@@ -393,11 +394,55 @@ void Admin::userManagement(vector<shared_ptr<User>>& users, const filesystem::pa
 	}
 }
 
-int Admin::uncheckedFilesTable(std::queue<std::shared_ptr<MediaFile>>& uncheckedFiles) {
-
+int Admin::uncheckedFilesTable(queue<shared_ptr<MediaFile>> uncheckedFiles) {
+	int k = 0, uncheckedFilesCount = uncheckedFiles.size();
+	cout << setfill('-') << "+" << setw(104) << "+" << "\n" << setfill(' ');
+	cout << left << "|" << setw(103) << /* 33 пробела */ "                                 Не проверенные медиафайлы" << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(14) << "+" << setw(13) << "+" << "\n" << setfill(' ');
+	cout << left << "|" << setw(5) << "Номер" << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(32) << /* 12 пробелов */ "            Название" << "|" << setw(32) << /* 13 пробелов */ "             Автор" << "|" << setw(13) << "Дата загрузки" << "|" << setw(12) << "ID владельца" << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(14) << "+" << setw(13) << "+" << "\n" << setfill(' ');
+	if (uncheckedFilesCount == 0) {
+		cout << left << "|" << setw(103) << "Нет ни одного не проверенного файла!" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(104) << "+" << "\n" << setfill(' ');
+	} else {
+		while (!uncheckedFiles.empty()) {
+			cout << left << "|" << setw(5) << ++k << "|" << setw(4) << uncheckedFiles.front()->getId() << "|" << setw(32) << uncheckedFiles.front()->getTitle() << "|" << setw(32) << uncheckedFiles.front()->getAuthor() << "|" << setw(13) << uncheckedFiles.front()->getUploadDate() << "|" << setw(12) << uncheckedFiles.front()->getOwnerId() << "|" << "\n" << right;
+			uncheckedFiles.pop();
+		}
+		cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(14) << "+" << setw(13) << "+" << "\n" << setfill(' ');
+	}
+	return uncheckedFilesCount;
 }
-void Admin::checkingFiles(queue<shared_ptr<MediaFile>>& uncheckedFiles, Catalog& catalog) {
-	/* Проверка файлов */
+void Admin::checkFiles(queue<shared_ptr<MediaFile>>& uncheckedFiles, vector<shared_ptr<MediaFile>>& catalog) {
+	int sw;
+	while (!uncheckedFiles.empty()) {
+		system("cls");
+		uncheckedFiles.front()->informationToCheck();
+		cout << "Прошёл ли файл модерацию?\n";
+		cout << "\t1. Да.\n";
+		cout << "\t2. Нет.\n";
+		cout << "\t0. Выйти в меню администратора.\n";
+		cout << "Ваш выбор: ";
+		while (!(cin >> sw) || sw < 0 || sw > 2) {
+			cout << "Ошибка ввода, повторите попытку: ";
+			cin.clear();
+			cin.ignore(1000, '\n');
+		}
+		switch (sw) {
+		case 1: uncheckedFiles.front()->setModerationStatus(ModerationStatus::APPROVED);
+			catalog.push_back(uncheckedFiles.front());
+			moderationCount++;
+			uncheckedFiles.pop();
+			break;
+		case 2:uncheckedFiles.front()->setModerationStatus(ModerationStatus::REJECTED);
+			uncheckedFiles.pop();
+			break;
+		case 0: return;
+		}
+	}
+	system("cls");
+	cout << "Все файлы прошли модерацию!\n";
+	return;
 }
 
 void Admin::saveAdminsToFile(const vector<shared_ptr<Admin>>& admins, const filesystem::path fadminsname) {

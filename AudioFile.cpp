@@ -17,6 +17,13 @@ void AudioFile::setFileSize(int FileSize) { fileSize = FileSize; }
 void AudioFile::setDuration(int Duration) { duration = Duration; }
 void AudioFile::setBitrate(int Bitrate) { bitrate = Bitrate; }
 void AudioFile::setGenre(string Genre) { genre = Genre; }
+void AudioFile::setModerationStatus(ModerationStatus status) {
+	cout << "Это нельзя было вызывать!\n";
+}
+
+void AudioFile::informationToCheck() const {
+	cout << "Это нельзя было вызывать!\n";
+}
 
 void AudioFile::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << "AUDIO_FILE\t";

@@ -24,6 +24,9 @@ public:
 	void setWidth(int Width);
 	void setHeight(int Height);
 	void setColorModel(ColorModel ColorModel);
+	void setModerationStatus(ModerationStatus status) override;
+
+	void informationToCheck() const override;
 
 	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

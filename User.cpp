@@ -306,7 +306,7 @@ int User::viewUploadedFiles() const {
 	}
 	if (getUploadedFilesCount() == 0) {
 		cout << left << "|" << setw(142) << "Нет ни одного загруженного файла" << "|" << "\n" << right;
-		cout << setfill('-') << "+" << setw(143) << "+" << "\n" << setfill(' ');
+		cout << setfill('-') << "+" << setw(111) << "+" << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(13) << "+" << setw(13) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	return getUploadedFilesCount();
 }

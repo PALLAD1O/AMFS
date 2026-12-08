@@ -4,7 +4,6 @@
 #include <memory>
 #include <queue>
 #include "MediaFile.h"
-#include "Catalog.h"
 #include "User.h"
 class Admin {
 	inline static int adminsCount = 0;
@@ -46,8 +45,8 @@ public:
 	static void unblockUser(std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fkeyname);
 	static void userManagement(std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fkeyname);
 
-	static int uncheckedFilesTable(std::queue<std::shared_ptr<MediaFile>>& uncheckedFiles);
-	static void checkingFiles(std::queue<std::shared_ptr<MediaFile>>& uncheckedFiles, Catalog& catalog);
+	static int uncheckedFilesTable(std::queue<std::shared_ptr<MediaFile>> uncheckedFiles);
+	void checkFiles(std::queue<std::shared_ptr<MediaFile>>& uncheckedFiles, std::vector<std::shared_ptr<MediaFile>>& catalog);
 
 	static void saveAdminsToFile(const std::vector<std::shared_ptr<Admin>>& admins, const std::filesystem::path fadminsname);
 	static void loadAdminsFromFile(std::vector<std::shared_ptr<Admin>>& admins, const std::filesystem::path fadminsname);

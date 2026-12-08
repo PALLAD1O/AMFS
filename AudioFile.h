@@ -24,6 +24,9 @@ public:
 	void setDuration(int Duration);
 	void setBitrate(int Bitrate);
 	void setGenre(std::string Genre);
+	void setModerationStatus(ModerationStatus status) override;
+
+	void informationToCheck() const override;
 
 	void saveMediaFileToFile(std::ofstream& ffiles) const override;
 };

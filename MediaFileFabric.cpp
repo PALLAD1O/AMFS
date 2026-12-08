@@ -469,9 +469,9 @@ void MediaFileFabric::saveMediaFilesToFile(const vector<shared_ptr<MediaFile>>& 
 	for (const shared_ptr<MediaFile>& file : files) file->saveMediaFileToFile(ffiles);
 	ffiles.close();
 }
-void MediaFileFabric::saveMediaFilesToFile(queue<shared_ptr<MediaFile>> files, const filesystem::path& ffilesname) {
+void MediaFileFabric::saveMediaFilesToFile(queue<shared_ptr<MediaFile>> files, const filesystem::path& funmoderingname) {
 	ofstream ffiles;
-	ffiles.open(ffilesname, ios::out);
+	ffiles.open(funmoderingname, ios::out);
 	while (!files.empty()) {
 		files.front()->saveMediaFileToFile(ffiles);
 		files.pop();
@@ -480,10 +480,9 @@ void MediaFileFabric::saveMediaFilesToFile(queue<shared_ptr<MediaFile>> files, c
 }
 void MediaFileFabric::loadMediaFilesFromFile(vector<shared_ptr<User>>& users, vector<shared_ptr<MediaFile>>& files, const filesystem::path& ffilesname) {
 	ifstream ffiles;
+	string type;
 	ffiles.open(ffilesname, ios::in);
-	while (!ffiles.eof()) {
-		string type;
-		getline(ffiles, type);
+	while (getline(ffiles, type, '\t')) {
 		if (type == "IMAGE_FILE") {
 			files.push_back(loadImageFile(users, ffiles));
 		} else if (type == "AUDIO_FILE") {
@@ -508,12 +507,11 @@ void MediaFileFabric::loadMediaFilesFromFile(vector<shared_ptr<User>>& users, ve
 	ffiles.close();
 	return;
 }
-void MediaFileFabric::loadMediaFilesFromFile(vector<shared_ptr<User>>& users, queue<shared_ptr<MediaFile>>& files, const filesystem::path& ffilesname) {
+void MediaFileFabric::loadMediaFilesFromFile(vector<shared_ptr<User>>& users, queue<shared_ptr<MediaFile>>& files, const filesystem::path& funmoderingname) {
 	ifstream ffiles;
-	ffiles.open(ffilesname, ios::in);
-	while (!ffiles.eof()) {
-		string type;
-		getline(ffiles, type);
+	string type;
+	ffiles.open(funmoderingname, ios::in);
+	while (getline(ffiles, type, '\t')) {
 		if (type == "IMAGE_FILE") {
 			files.push(loadImageFile(users, ffiles));
 		} else if (type == "AUDIO_FILE") {
