@@ -12,13 +12,16 @@ public:
 	~ExclusiveAudio();
 
 	ModerationStatus getModerationStatus() const;
-	float getPrice() const;
+	float getPrice() const override;
 	int getBuyerId() const;
 	LicenseType getLicenseType() const override;
+	int getSoldMediaFileCount() const override;
 
 	void setPrice(int Price);
 	void setBuyerId(int BuyerId);
 	void setModerationStatus(ModerationStatus status) override;
+
+	void buyMediaFile(int BuyerId) override;
 
 	void informationToCheck() const override;
 

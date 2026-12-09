@@ -1,4 +1,5 @@
-﻿#include "User.h"
+﻿#include <cmath>
+#include "User.h"
 #include "VideoFile.h"
 using namespace std;
 VideoFile::VideoFile(int Id, string Title, string Author, int FileSize, string UploadDate, int OwnerId, int Duration, int Width, int Height) : MediaFile(Id, Title, Author, UploadDate, OwnerId), fileSize(FileSize), duration(Duration), width(Width), height(Height) {}
@@ -6,7 +7,8 @@ VideoFile::VideoFile(string Title, string Author, int FileSize, int OwnerId, int
 VideoFile::VideoFile(const VideoFile& other) : MediaFile(other), fileSize(other.fileSize), duration(other.duration), width(other.width), height(other.height) {}
 VideoFile::~VideoFile() {}
 
-int VideoFile::getFileSize() const { return fileSize; }
+float VideoFile::getPrice() const { return -1; }
+float VideoFile::getFileSize() const { return round(fileSize / 10.24) / 100.0; }
 int VideoFile::getDuration() const { return duration; }
 int VideoFile::getWidth() const { return width; }
 int VideoFile::getHeight() const { return height; }
@@ -18,6 +20,10 @@ void VideoFile::setDuration(int Duration) { duration = Duration; }
 void VideoFile::setWidth(int Width) { width = Width; }
 void VideoFile::setHeight(int Height) { height = Height; }
 void VideoFile::setModerationStatus(ModerationStatus status) {
+	cout << "Это нельзя было вызывать!\n";
+}
+
+void VideoFile::buyMediaFile(int BuyerId) {
 	cout << "Это нельзя было вызывать!\n";
 }
 

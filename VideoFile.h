@@ -13,7 +13,8 @@ public:
 	VideoFile(const VideoFile& other);
 	~VideoFile();
 
-	int getFileSize() const;
+	float getPrice() const override;
+	float getFileSize() const override;
 	int getDuration() const;
 	int getWidth() const;
 	int getHeight() const;
@@ -25,6 +26,8 @@ public:
 	void setWidth(int Width);
 	void setHeight(int Height);
 	void setModerationStatus(ModerationStatus status) override;
+
+	void buyMediaFile(int BuyerId) override;
 
 	void informationToCheck() const override;
 

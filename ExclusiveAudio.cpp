@@ -11,12 +11,21 @@ ModerationStatus ExclusiveAudio::getModerationStatus() const { return status; }
 float ExclusiveAudio::getPrice() const { return price / 100.0; }
 int ExclusiveAudio::getBuyerId() const { return buyerId; }
 LicenseType ExclusiveAudio::getLicenseType() const { return LicenseType::EXCLUSIVE; }
+int ExclusiveAudio::getSoldMediaFileCount() const {
+	if (buyerId == 0) return 0;
+	else return 1;
+}
 
 void ExclusiveAudio::setModerationStatus(ModerationStatus Status) { status = Status; }
 void ExclusiveAudio::setPrice(int Price) { price = Price; }
 void ExclusiveAudio::setBuyerId(int BuyerId) { buyerId = BuyerId; }
 
+void ExclusiveAudio::buyMediaFile(int BuyerId) {
+	setBuyerId(BuyerId);
+}
+
 void ExclusiveAudio::informationToCheck() const {
+	cout << "Тип: Аудио" << "\n";
 	cout << "Название: " << getTitle() << "\n";
 	cout << "Автор: " << getAuthor() << "\n";
 	cout << "Дата загрузки: " << getUploadDate() << "\n";

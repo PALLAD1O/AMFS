@@ -6,17 +6,19 @@
 #include <vector>
 #include <memory>
 #include "MediaFile.h"
+class Purchase;
 class User {
 	inline static int usersCount = 0;
 	int userId;
 	std::string login;
 	std::string password;
 	int balance;
+	int soldFilesCount;
 	bool isBlocked;
 	std::vector<std::shared_ptr<MediaFile>> purchasedFiles;
 	std::vector<std::shared_ptr<MediaFile>> uploadedFiles;
 public:
-	User(int UserId, std::string Login, std::string Password, int Balance, bool IsBlocked);
+	User(int UserId, std::string Login, std::string Password, int Balance, int SoldFilesCount, bool IsBlocked);
 	User(std::string Login, std::string Password);
 	User(const User& other);
 	~User();
@@ -39,6 +41,7 @@ public:
 	void setLogin(std::string Login);
 	void setPassword(std::string Password);
 	void setBalance(int Balance);
+	void setSoldFilesCount(int SoldFilesCount);
 
 	static std::shared_ptr<User> signUp(std::vector<std::shared_ptr<User>>& users);
 	static std::shared_ptr<User> logIn(const std::vector<std::shared_ptr<User>>& users);
@@ -48,12 +51,13 @@ public:
 	void changeUserPassword();
 	bool topUpBalance(int funds);
 	bool withdrawMoney(int moneyAmount);
-	static std::shared_ptr<User> deleteUser(std::shared_ptr<User>& currentUser);
-	std::shared_ptr<User> userProfile(std::vector<std::shared_ptr<User>>& users, std::shared_ptr<User>& currentUser);
+	bool deleteUser();
+	bool userProfile(std::vector<std::shared_ptr<User>>& users);
 
 	int viewUploadedFiles() const;
+	int filesTable(std::vector<std::shared_ptr<MediaFile>>& files) const;
 	std::shared_ptr<MediaFile> saleMediaFile();
-	void buyMediaFile(User& user, std::vector<std::shared_ptr<MediaFile>>& catalog);
+	void buyMediaFile(std::vector<std::shared_ptr<MediaFile>>& catalog, std::vector<std::shared_ptr<User>>& users, std::vector<std::shared_ptr<Purchase>>& purchases);
 
 	static void saveUsersToFile(const std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fusersname);
 	static void loadUsersFromFile(std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fusersname);

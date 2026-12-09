@@ -13,7 +13,8 @@ public:
 	AudioFile(const AudioFile& other);
 	~AudioFile();
 
-	int getFileSize() const;
+	float getPrice() const override;
+	float getFileSize() const override;
 	int getDuration() const;
 	int getBitrate() const;
 	std::string getGenre() const;
@@ -25,6 +26,8 @@ public:
 	void setBitrate(int Bitrate);
 	void setGenre(std::string Genre);
 	void setModerationStatus(ModerationStatus status) override;
+
+	void buyMediaFile(int BuyerId) override;
 
 	void informationToCheck() const override;
 

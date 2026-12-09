@@ -163,12 +163,32 @@ static int userMenu(const shared_ptr<User>& currentUser) {
 	cout << "Меню:\n";
 	cout << "\t1. Мой профиль.\n";
 	cout << "\t2. Загрузить файл.\n";
-	cout << "\t3. Выставить файл на продажу.\n";
-	cout << "\t4. Приобрести файл.\n";
-	cout << "\t5. Посмотреть файлы в открытом доступе.\n";
+	cout << "\t3. Мои файлы.\n";
+	cout << "\t4. Выставить файл на продажу.\n";
+	cout << "\t5. Приобрести файл.\n";
+	cout << "\t6. Файлы в открытом доступе.\n";
 	cout << "\t0. Выход из аккаунта пользователя.\n";
 	cout << "Ваш выбор: ";
-	while (!(cin >> sw) || sw < 0 || sw > 5 || cin.peek() != '\n') {
+	while (!(cin >> sw) || sw < 0 || sw > 6 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	return sw;
+}
+static int userFilesMenu() {
+	int sw;
+	cout << "Мои файлы:\n";
+	cout << "\t1. Все файлы.\n";
+	cout << "\t2. Найти файлы.\n";
+	cout << "\t3. Сортировать файлы.\n";
+	cout << "\t4. Фильтровать файлы.\n";
+	cout << "\t5. Редактировать файл.\n";
+	cout << "\t6. Удалить файл.\n";
+	cout << "\t0. Выход в меню.\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> sw) || sw < 0 || sw > 6 || cin.peek() != '\n') {
 		cout << "Ошибка ввода, повторите попытку: ";
 		cin.clear();
 		cin.ignore(1000, '\n');
@@ -180,13 +200,12 @@ static int viewMenu() {
 	int sw;
 	cout << "Меню просмотра:\n";
 	cout << "\t1. Все файлы.\n";
-	cout << "\t2. Сортировать файлы.\n";
-	cout << "\t3. Найти файлы.\n";
-	cout << "\t4. Сортировать файлы.\n";
-	cout << "\t5. Фильтровать файлы.\n";
+	cout << "\t2. Найти файлы.\n";
+	cout << "\t3. Сортировать файлы.\n";
+	cout << "\t4. Фильтровать файлы.\n";
 	cout << "\t0. Выход в меню.\n";
 	cout << "Ваш выбор: ";
-	while (!(cin >> sw) || sw < 0 || sw > 5 || cin.peek() != '\n') {
+	while (!(cin >> sw) || sw < 0 || sw > 4 || cin.peek() != '\n') {
 		cout << "Ошибка ввода, повторите попытку: ";
 		cin.clear();
 		cin.ignore(1000, '\n');
@@ -203,7 +222,8 @@ int main() {
 	filesystem::path fadminsname = "C:\\AMFS\\admins.dat";
 	filesystem::path fusersname = "C:\\AMFS\\users.dat";
 	filesystem::path ffilesname = "C:\\AMFS\\files.dat";
-	filesystem::path funmoderingname = "C:\\AMFS\\unmodering.dat";
+	filesystem::path fpurchasesname = "C:\\AMFS\\purchases.dat";
+	filesystem::path funcheckedname = "C:\\AMFS\\unchecked.dat";
 	filesystem::path fcatalogname = "C:\\AMFS\\catalog.dat";
 	/* Создание папки с системными файлами и файлов */
 	if (!(filesystem::exists(directory))) {
@@ -246,10 +266,15 @@ int main() {
 		ffiles.open(ffilesname, ios::out);
 		ffiles.close();
 	}
-	if (!(filesystem::exists(funmoderingname))) {
-		ofstream funmodering;
-		funmodering.open(ffilesname, ios::out);
-		funmodering.close();
+	if (!(filesystem::exists(fpurchasesname))) {
+		ofstream fpurchases;
+		fpurchases.open(fpurchasesname, ios::out);
+		fpurchases.close();
+	}
+	if (!(filesystem::exists(funcheckedname))) {
+		ofstream funchecked;
+		funchecked.open(ffilesname, ios::out);
+		funchecked.close();
 	}
 	if (!(filesystem::exists(fcatalogname))) {
 		ofstream fcatalog;
@@ -267,8 +292,9 @@ int main() {
 	Admin::loadAdminsFromFile(allAdmins, fadminsname);
 	User::loadUsersFromFile(allUsers, fusersname);
 	MediaFileFabric::loadMediaFilesFromFile(allUsers, allFiles, ffilesname);
-	MediaFileFabric::loadMediaFilesFromFile(allUsers, allUncheckedFiles, funmoderingname);
-	MediaFileFabric::loadMediaFilesFromFile(allUsers, catalog, fcatalogname);
+	Purchase::loadPurchasesFromFile(allPurchases, allUsers, allFiles, fpurchasesname);
+	MediaFileFabric::loadMediaFilesFromFile(allUncheckedFiles, funcheckedname);
+	MediaFileFabric::loadMediaFilesFromFile(catalog, fcatalogname);
 	/* Остальной код */
 	do {
 		system("cls");
@@ -281,7 +307,7 @@ int main() {
 				system("cls");
 				switch (administratorMenu(currentAdmin)) {
 				case 1: /* Профиль администратора */
-					currentAdmin = currentAdmin->adminProfile(allAdmins, currentAdmin, fkeyname);
+					if (currentAdmin->adminProfile(allAdmins, fkeyname)) currentAdmin = nullptr;
 					break;
 				case 2: /* Файлы, ожидающие модерации */
 					Admin::uncheckedFilesTable(allUncheckedFiles);
@@ -310,7 +336,7 @@ int main() {
 				system("cls");
 				switch (userMenu(currentUser)) {
 				case 1: /* Профиль пользователя */
-					currentUser = currentUser->userProfile(allUsers, currentUser);
+					if (currentUser->userProfile(allUsers)) currentUser = nullptr;
 					break;
 				case 2: /* Загрузить файл */
 				{
@@ -323,7 +349,11 @@ int main() {
 					wait();
 					break;
 				}
-				case 3: /* Выставить файл на продажу */
+				case 3: /* Файлы пользователя */
+					cout << "В разработке...\n";
+					wait();
+					break;
+				case 4: /* Выставить файл на продажу */
 				{
 					shared_ptr<MediaFile> file = currentUser->saleMediaFile();
 					if (file) {
@@ -333,11 +363,11 @@ int main() {
 					wait();
 					break;
 				}
-				case 4: /* Приобрести файл */
-					cout << "В разработке...\n";
+				case 5: /* Приобрести файл */
+					currentUser->buyMediaFile(catalog, allUsers, allPurchases);
 					wait();
 					break;
-				case 5: /* Посмотреть файлы в открытом доступе */
+				case 6: /* Файлы в открытом доступе */
 					cout << "В разработке...\n";
 					wait();
 					break;
@@ -356,7 +386,8 @@ int main() {
 			Admin::saveAdminsToFile(allAdmins, fadminsname);
 			User::saveUsersToFile(allUsers, fusersname);
 			MediaFileFabric::saveMediaFilesToFile(allFiles, ffilesname);
-			MediaFileFabric::saveMediaFilesToFile(allUncheckedFiles, funmoderingname);
+			Purchase::savePurchasesToFile(allPurchases, fpurchasesname);
+			MediaFileFabric::saveMediaFilesToFile(allUncheckedFiles, funcheckedname);
 			MediaFileFabric::saveMediaFilesToFile(catalog, fcatalogname);
 			cout << "Программа завершена!\n";
 			return 0;

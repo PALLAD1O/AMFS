@@ -35,8 +35,8 @@ public:
 
 	void changeAdminLogin(std::vector<std::shared_ptr<Admin>>& admins);
 	void changeAdminPassword();
-	std::shared_ptr<Admin> deleteAdmin(std::vector<std::shared_ptr<Admin>>& admins, std::shared_ptr<Admin>& currentAdmin, const std::filesystem::path fkeyname);
-	std::shared_ptr<Admin> adminProfile(std::vector<std::shared_ptr<Admin>>& admins, std::shared_ptr<Admin>& currentAdmin, const std::filesystem::path fkeyname);
+	bool deleteAdmin(std::vector<std::shared_ptr<Admin>>& admins, const std::filesystem::path fkeyname);
+	bool adminProfile(std::vector<std::shared_ptr<Admin>>& admins, const std::filesystem::path fkeyname);
 
 	static int allUsersList(const std::vector<std::shared_ptr<User>>& users);
 	static int blockedUsersList(const std::vector<std::shared_ptr<User>>& users);

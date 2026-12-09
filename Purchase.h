@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include <string>
 #include "Enums.h"
+class User;
+class MediaFile;
 class Purchase {
 	inline static int purchaseCount = 0;
 	int purchaseId;
@@ -8,10 +10,10 @@ class Purchase {
 	int mediaId;
 	LicenseType type;
 	std::string date;
-	double price;
+	int price;
 public:
-	Purchase(int PurchaseId, int UserId, int MediaId, LicenseType Type, std::string Date, double Price);
-	Purchase(int UserId, int MediaId, LicenseType Type, double Price);
+	Purchase(int PurchaseId, int UserId, int MediaId, LicenseType Type, std::string Date, int Price);
+	Purchase(int UserId, int MediaId, LicenseType Type, int Price);
 	Purchase(const Purchase& other);
 	~Purchase();
 
@@ -21,7 +23,7 @@ public:
 	int getMediaId();
 	LicenseType getType();
 	std::string getDate();
-	double getPrice();
+	float getPrice();
 
 	void setPurchaseCount(int PurchaseCount);
 	void setPurchaseId(int PurchaseId);
@@ -29,5 +31,8 @@ public:
 	void setMediaId(int MediaId);
 	void setType(LicenseType Type);
 	void setDate(std::string Date);
-	void setPrice(double Price);
+	void setPrice(int Price);
+
+	static void savePurchasesToFile(const std::vector<std::shared_ptr<Purchase>>& purchases, const std::filesystem::path fpurchasesname);
+	static void loadPurchasesFromFile(std::vector<std::shared_ptr<Purchase>>& purchases, std::vector<std::shared_ptr<User>>& users, std::vector<std::shared_ptr<MediaFile>>& files, const std::filesystem::path fpurchasesname);
 };

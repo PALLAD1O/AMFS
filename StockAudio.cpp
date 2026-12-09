@@ -12,13 +12,19 @@ float StockAudio::getPrice() const { return price / 100.0; }
 int StockAudio::getDownloadCount() const { return downloadCount; }
 bool StockAudio::getIsRoyaltyFree() const { return isRoyaltyFree; }
 LicenseType StockAudio::getLicenseType() const { return LicenseType::STOCK; }
+int StockAudio::getSoldMediaFileCount() const { return downloadCount; }
 
 void StockAudio::setModerationStatus(ModerationStatus Status) { status = Status; }
 void StockAudio::setPrice(int Price) { price = Price; }
 void StockAudio::setDownloadCount(int DownloadCount) { downloadCount = DownloadCount; }
 void StockAudio::setIsRoyaltyFree(bool IsRoyaltyFree) { isRoyaltyFree = IsRoyaltyFree; }
 
+void StockAudio::buyMediaFile(int BuyerId) {
+	downloadCount++;
+}
+
 void StockAudio::informationToCheck() const {
+	cout << "Тип: Аудио" << "\n";
 	cout << "Название: " << getTitle() << "\n";
 	cout << "Автор: " << getAuthor() << "\n";
 	cout << "Дата загрузки: " << getUploadDate() << "\n";

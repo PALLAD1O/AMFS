@@ -13,7 +13,8 @@ public:
 	ImageFile(const ImageFile& other);
 	~ImageFile();
 
-	int getFileSize() const;
+	float getPrice() const override;
+	float getFileSize() const override;
 	int getWidth() const;
 	int getHeight() const;
 	ColorModel getColorModel() const;
@@ -25,6 +26,8 @@ public:
 	void setHeight(int Height);
 	void setColorModel(ColorModel ColorModel);
 	void setModerationStatus(ModerationStatus status) override;
+
+	void buyMediaFile(int BuyerId) override;
 
 	void informationToCheck() const override;
 

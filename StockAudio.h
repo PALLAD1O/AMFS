@@ -13,15 +13,18 @@ public:
 	~StockAudio();
 
 	ModerationStatus getModerationStatus() const;
-	float getPrice() const;
+	float getPrice() const override;
 	int getDownloadCount() const;
 	bool getIsRoyaltyFree() const;
 	LicenseType getLicenseType() const override;
+	int getSoldMediaFileCount() const override;
 
 	void setPrice(int Price);
 	void setDownloadCount(int DownloadCount);
 	void setIsRoyaltyFree(bool IsRoyaltyFree);
 	void setModerationStatus(ModerationStatus status) override;
+
+	void buyMediaFile(int BuyerId) override;
 
 	void informationToCheck() const override;
 

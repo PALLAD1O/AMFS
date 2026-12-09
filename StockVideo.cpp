@@ -12,13 +12,19 @@ float StockVideo::getPrice() const { return price / 100.0; }
 int StockVideo::getDownloadCount() const { return downloadCount; }
 bool StockVideo::getIsRoyaltyFree() const { return isRoyaltyFree; }
 LicenseType StockVideo::getLicenseType() const { return LicenseType::STOCK; }
+int StockVideo::getSoldMediaFileCount() const { return downloadCount; }
 
 void StockVideo::setModerationStatus(ModerationStatus Status) { status = Status; }
 void StockVideo::setPrice(int Price) { price = Price; }
 void StockVideo::setDownloadCount(int DownloadCount) { downloadCount = DownloadCount; }
 void StockVideo::setIsRoyaltyFree(bool IsRoyaltyFree) { isRoyaltyFree = IsRoyaltyFree; }
 
+void StockVideo::buyMediaFile(int BuyerId) {
+	downloadCount++;
+}
+
 void StockVideo::informationToCheck() const {
+	cout << "Тип: Видео" << "\n";
 	cout << "Название: " << getTitle() << "\n";
 	cout << "Автор: " << getAuthor() << "\n";
 	cout << "Дата загрузки: " << getUploadDate() << "\n";

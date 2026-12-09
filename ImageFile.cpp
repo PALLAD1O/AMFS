@@ -1,4 +1,5 @@
-﻿#include "User.h"
+﻿#include <cmath>
+#include "User.h"
 #include "ImageFile.h"
 using namespace std;
 ImageFile::ImageFile(int Id, std::string Title, std::string Author, int FileSize, std::string UploadDate, int OwnerId, int Width, int Height, ColorModel ColorModel) : MediaFile(Id, Title, Author, UploadDate, OwnerId), fileSize(FileSize), width(Width), height(Height), colorModel(ColorModel) {}
@@ -6,7 +7,8 @@ ImageFile::ImageFile(std::string Title, std::string Author, int FileSize, int Ow
 ImageFile::ImageFile(const ImageFile& other) : MediaFile(other), fileSize(other.fileSize), width(other.width), height(other.height), colorModel(other.colorModel) {}
 ImageFile::~ImageFile() {}
 
-int ImageFile::getFileSize() const { return fileSize; }
+float ImageFile::getPrice() const { return -1; }
+float ImageFile::getFileSize() const { return round(fileSize / 10.24) / 100.0; }
 int ImageFile::getWidth() const { return width; }
 int ImageFile::getHeight() const { return height; }
 ColorModel ImageFile::getColorModel() const { return colorModel; }
@@ -18,6 +20,10 @@ void ImageFile::setWidth(int Width) { width = Width; }
 void ImageFile::setHeight(int Height) { height = Height; }
 void ImageFile::setColorModel(ColorModel ColorModel) { colorModel = ColorModel; }
 void ImageFile::setModerationStatus(ModerationStatus status) {
+	cout << "Это нельзя было вызывать!\n";
+}
+
+void ImageFile::buyMediaFile(int BuyerId) {
 	cout << "Это нельзя было вызывать!\n";
 }
 

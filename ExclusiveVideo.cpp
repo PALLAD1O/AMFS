@@ -11,12 +11,21 @@ ModerationStatus ExclusiveVideo::getModerationStatus() const { return status; }
 float ExclusiveVideo::getPrice() const { return price / 100.0; }
 int ExclusiveVideo::getBuyerId() const { return buyerId; }
 LicenseType ExclusiveVideo::getLicenseType() const { return LicenseType::EXCLUSIVE; }
+int ExclusiveVideo::getSoldMediaFileCount() const {
+	if (buyerId == 0) return 0;
+	else return 1;
+}
 
 void ExclusiveVideo::setModerationStatus(ModerationStatus Status) { status = Status; }
 void ExclusiveVideo::setPrice(int Price) { price = Price; }
 void ExclusiveVideo::setBuyerId(int BuyerId) { buyerId = BuyerId; }
 
+void ExclusiveVideo::buyMediaFile(int BuyerId) {
+	setBuyerId(BuyerId);
+}
+
 void ExclusiveVideo::informationToCheck() const {
+	cout << "Тип: Видео" << "\n";
 	cout << "Название: " << getTitle() << "\n";
 	cout << "Автор: " << getAuthor() << "\n";
 	cout << "Дата загрузки: " << getUploadDate() << "\n";

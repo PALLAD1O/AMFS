@@ -11,12 +11,21 @@ ModerationStatus ExclusiveImage::getModerationStatus() const { return status; }
 float ExclusiveImage::getPrice() const { return price / 100.0; }
 int ExclusiveImage::getBuyerId() const { return buyerId; }
 LicenseType ExclusiveImage::getLicenseType() const { return LicenseType::EXCLUSIVE; }
+int ExclusiveImage::getSoldMediaFileCount() const {
+	if (buyerId == 0) return 0;
+	else return 1;
+}
 
 void ExclusiveImage::setModerationStatus(ModerationStatus Status) { status = Status; }
 void ExclusiveImage::setPrice(int Price) { price = Price; }
 void ExclusiveImage::setBuyerId(int BuyerId) { buyerId = BuyerId; }
 
+void ExclusiveImage::buyMediaFile(int BuyerId) {
+	setBuyerId(BuyerId);
+}
+
 void ExclusiveImage::informationToCheck() const {
+	cout << "Тип: Изображение" << "\n";
 	cout << "Название: " << getTitle() << "\n";
 	cout << "Автор: " << getAuthor() << "\n";
 	cout << "Дата загрузки: " << getUploadDate() << "\n";

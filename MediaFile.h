@@ -26,6 +26,8 @@ public:
 	std::string getAuthor() const;
 	std::string getUploadDate() const;
 	int getOwnerId() const;
+	virtual float getPrice() const = 0;
+	virtual float getFileSize() const = 0;
 	virtual MediaType getMediaType() const = 0;
 	virtual LicenseType getLicenseType() const = 0;
 	virtual int getSoldMediaFileCount() const;
@@ -36,6 +38,8 @@ public:
 	void setUploadDate(std::string UploadDate);
 	void setOwnerId(int OwnerId);
 	virtual void setModerationStatus(ModerationStatus status) = 0;
+
+	virtual void buyMediaFile(int BuyerId) = 0;
 
 	static int mediaFilesTable(const std::vector<std::shared_ptr<MediaFile>>& mediaFiles);
 	virtual void informationToCheck() const = 0;
