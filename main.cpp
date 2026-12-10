@@ -363,27 +363,29 @@ int main() {
 						cout << "\t2. Загруженные файлы.\n";
 						cout << "\t3. Купленные файлы.\n";
 						cout << "\t0. Назад.\n";
+						cout << "Ваш выбор: ";
 						while (!(cin >> sw) || sw < 0 || sw > 3 || cin.peek() != '\n') {
 							cout << "Ошибка ввода, повторите попытку: ";
 							cin.clear();
 							cin.ignore(1000, '\n');
 						}
 						cin.ignore();
-						system("cls");
 						switch (sw) {
 						case 1:
 						{
 							int sw1;
 							bool cont1 = true;
 							vector<shared_ptr<MediaFile>> files = currentUser->getUploadedFiles();
-							files.insert(files.end(), currentUser->getPurchasedFiles().begin(), currentUser->getPurchasedFiles().end());
+							files.insert(files.end(), currentUser->getPurchasedFiles_ref().begin(), currentUser->getPurchasedFiles_ref().end());
 							do {
+								system("cls");
 								cout << "Все файлы пользователя:\n";
 								cout << "\t1. Просмотр.\n";
 								cout << "\t2. Поиск.\n";
 								cout << "\t3. Сортировка.\n";
 								cout << "\t4. Фильтрация.\n";
 								cout << "\t0. Назад.\n";
+								cout << "Ваш выбор: ";
 								while (!(cin >> sw1) || sw1 < 0 || sw1 > 4 || cin.peek() != '\n') {
 									cout << "Ошибка ввода, повторите попытку: ";
 									cin.clear();
@@ -426,6 +428,7 @@ int main() {
 							int sw1;
 							bool cont1 = true;
 							do {
+								system("cls");
 								cout << "Загруженные файлы пользователя:\n";
 								cout << "\t1. Просмотр.\n";
 								cout << "\t2. Поиск.\n";
@@ -434,6 +437,7 @@ int main() {
 								cout << "\t5. Редактирование.\n";
 								cout << "\t6. Удаление.\n";
 								cout << "\t0. Назад.\n";
+								cout << "Ваш выбор: ";
 								while (!(cin >> sw1) || sw1 < 0 || sw1 > 6 || cin.peek() != '\n') {
 									cout << "Ошибка ввода, повторите попытку: ";
 									cin.clear();
@@ -488,6 +492,7 @@ int main() {
 							int sw1;
 							bool cont1 = true;
 							do {
+								system("cls");
 								cout << "Купленные файлы пользователя:\n";
 								cout << "\t1. Просмотр.\n";
 								cout << "\t2. Поиск.\n";
@@ -495,6 +500,7 @@ int main() {
 								cout << "\t4. Фильтрация.\n";
 								cout << "\t5. Удаление.\n";
 								cout << "\t0. Назад.\n";
+								cout << "Ваш выбор: ";
 								while (!(cin >> sw1) || sw1 < 0 || sw1 > 5 || cin.peek() != '\n') {
 									cout << "Ошибка ввода, повторите попытку: ";
 									cin.clear();
@@ -573,12 +579,14 @@ int main() {
 					int sw1;
 					bool cont1 = true;
 					do {
+						system("cls");
 						cout << "Каталог файлов:\n";
 						cout << "\t1. Просмотр.\n";
 						cout << "\t2. Поиск.\n";
 						cout << "\t3. Сортировка.\n";
 						cout << "\t4. Фильтрация.\n";
 						cout << "\t0. Назад.\n";
+						cout << "Ваш выбор: ";
 						while (!(cin >> sw1) || sw1 < 0 || sw1 > 4 || cin.peek() != '\n') {
 							cout << "Ошибка ввода, повторите попытку: ";
 							cin.clear();

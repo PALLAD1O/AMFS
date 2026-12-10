@@ -321,12 +321,12 @@ int User::viewUploadedFiles(bool canel) const {
 		cout << setw(7) << uploadedFile->getSoldMediaFileCount() << "|" << "\n" << right;
 	}
 	if (k == 0) {
-		cout << left << "|" << setw(132) << "\tНет ни одного загруженного файла" << "|" << "\n" << right;
+		cout << left << "|" << setw(132) << "Нет ни одного загруженного файла" << "|" << "\n" << right;
 		cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	if (canel) {
-		cout << left << "|" << setw(5) << "  0  " << "|" << setw(104) << "Отмена" << "|" << "\n" << right;
-		cout << setfill('-') << "+" << setw(111) << "+" << "\n" << setfill(' ');
+		cout << left << "|" << setw(5) << "  0  " << "|" << setw(126) << "Отмена" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
 	}
 	return k;
 }
@@ -347,7 +347,7 @@ int User::filesTable(vector<shared_ptr<MediaFile>>& files, bool canel) const {
 		cout << setw(7) << file->getSoldMediaFileCount() << "|" << "\n" << right;
 	}
 	if (k == 0) {
-		cout << left << "|" << setw(132) << "\tКаталог пуст" << "|" << "\n" << right;
+		cout << left << "|" << setw(132) << "Каталог пуст" << "|" << "\n" << right;
 		cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	if (canel) {
@@ -460,7 +460,6 @@ void User::editMediaFile() {
 	cin.ignore();
 	if (sw == 0) {
 		cout << "Вы отменили выбор!\n";
-		wait();
 		return;
 	}
 	shared_ptr<MediaFile> selectedFile = editableFiles[sw - 1];
@@ -717,7 +716,6 @@ void User::editMediaFile() {
 		}
 	}
 	cout << "Поле успешно изменено!\n";
-	wait();
 }
 void User::deleteUploadedFile() {
 	vector<shared_ptr<MediaFile>> deletableFiles;
@@ -737,6 +735,7 @@ void User::deleteUploadedFile() {
 	cout << "Файл останется у покупателей, но будет удалён из вашего профиля.\n";
 	cout << "\t1. Да, удалить\n";
 	cout << "\t0. Отмена\n";
+	cout << "Ваш выбор: ";
 	int confirm;
 	while (!(cin >> confirm) || confirm < 0 || confirm > 1 || cin.peek() != '\n') {
 		cout << "Ошибка ввода, повторите попытку: ";
@@ -753,12 +752,10 @@ void User::deleteUploadedFile() {
 		}
 	}
 	cout << "Файл успешно удалён!\n";
-	wait();
 }
 void User::deletePurchasedFile(vector<shared_ptr<Purchase>>& allPurchases) {
 	if (purchasedFiles.empty()) {
 		cout << "У вас нет купленных файлов!\n";
-		wait();
 		return;
 	}
 	system("cls");
@@ -776,6 +773,7 @@ void User::deletePurchasedFile(vector<shared_ptr<Purchase>>& allPurchases) {
 	cout << "Вы уверены, что хотите удалить файл '" << selectedFile->getTitle() << "' из купленных?\n";
 	cout << "\t1. Да, удалить\n";
 	cout << "\t0. Отмена\n";
+	cout << "Ваш выбор: ";
 	int confirm;
 	while (!(cin >> confirm) || confirm < 0 || confirm > 1 || cin.peek() != '\n') {
 		cout << "Ошибка ввода, повторите попытку: ";
@@ -798,13 +796,11 @@ void User::deletePurchasedFile(vector<shared_ptr<Purchase>>& allPurchases) {
 		}
 	}
 	cout << "Файл успешно удалён из купленных!\n";
-	wait();
 }
 void User::searchFiles(const vector<shared_ptr<MediaFile>>& files) {
 	vector<shared_ptr<MediaFile>> results;
 	if (files.empty()) {
 		cout << "Нет файлов для поиска!\n";
-		wait();
 		return;
 	}
 	int searchType;
@@ -832,9 +828,7 @@ void User::searchFiles(const vector<shared_ptr<MediaFile>>& files) {
 		string queryLower = toLower(query);
 		for (int i = 0; i < files.size(); ++i) {
 			string titleLower = toLower(files[i]->getTitle());
-			if (titleLower.find(queryLower) != string::npos) {
-				results.push_back(files[i]);
-			}
+			if (titleLower.find(queryLower) != string::npos) results.push_back(files[i]);
 		}
 		break;
 	}
@@ -846,9 +840,7 @@ void User::searchFiles(const vector<shared_ptr<MediaFile>>& files) {
 		string queryLower = toLower(query);
 		for (int i = 0; i < files.size(); ++i) {
 			string authorLower = toLower(files[i]->getAuthor());
-			if (authorLower.find(queryLower) != string::npos) {
-				results.push_back(files[i]);
-			}
+			if (authorLower.find(queryLower) != string::npos) results.push_back(files[i]);
 		}
 		break;
 	}
@@ -857,11 +849,7 @@ void User::searchFiles(const vector<shared_ptr<MediaFile>>& files) {
 		string query;
 		cout << "Введите дату загрузки (ДД.ММ.ГГГГ): ";
 		getline(cin, query);
-		for (int i = 0; i < files.size(); ++i) {
-			if (files[i]->getUploadDate() == query) {
-				results.push_back(files[i]);
-			}
-		}
+		for (int i = 0; i < files.size(); ++i) if (files[i]->getUploadDate() == query) results.push_back(files[i]);
 		break;
 	}
 	case 4:
@@ -874,11 +862,7 @@ void User::searchFiles(const vector<shared_ptr<MediaFile>>& files) {
 			cin.ignore(1000, '\n');
 		}
 		cin.ignore();
-		for (int i = 0; i < files.size(); ++i) {
-			if (files[i]->getId() == queryId) {
-				results.push_back(files[i]);
-			}
-		}
+		for (int i = 0; i < files.size(); ++i) if (files[i]->getId() == queryId) results.push_back(files[i]);
 		break;
 	}
 	case 5:
@@ -901,26 +885,18 @@ void User::searchFiles(const vector<shared_ptr<MediaFile>>& files) {
 		case 2: targetType = MediaType::AUDIO; break;
 		case 3: targetType = MediaType::VIDEO; break;
 		}
-		for (int i = 0; i < files.size(); ++i) {
-			if (files[i]->getMediaType() == targetType) {
-				results.push_back(files[i]);
-			}
-		}
+		for (int i = 0; i < files.size(); ++i) if (files[i]->getMediaType() == targetType) results.push_back(files[i]);
 		break;
 	}
 	}
 	system("cls");
-	if (results.empty()) {
-		cout << "По вашему запросу ничего не найдено.\n";
-	} else filesTable(results);
-	wait();
+	if (results.empty()) cout << "По вашему запросу ничего не найдено.\n";
+	else filesTable(results);
 	return;
 }
-void User::sortFiles(const vector<shared_ptr<MediaFile>>& files)
-{
+void User::sortFiles(const vector<shared_ptr<MediaFile>>& files) {
 	if (files.empty()) {
 		cout << "Нет файлов для сортировки!\n";
-		wait();
 		return;
 	}
 	vector<shared_ptr<MediaFile>> sortedFiles = files;
@@ -985,7 +961,6 @@ void User::sortFiles(const vector<shared_ptr<MediaFile>>& files)
 	}
 	system("cls");
 	filesTable(sortedFiles);
-	wait();
 	return;
 }
 void User::filterFiles(const vector<shared_ptr<MediaFile>>& files) {
@@ -1036,18 +1011,13 @@ void User::filterFiles(const vector<shared_ptr<MediaFile>>& files) {
 		string maxDate;
 		cout << "Введите максимальную дату загрузки (ДД.ММ.ГГГГ): ";
 		getline(cin, maxDate);
-
-		copy_if(files.begin(), files.end(), back_inserter(filteredFiles),
-			[maxDate](const shared_ptr<MediaFile>& file) {
-				return compareDates(file->getUploadDate(), maxDate);
-			});
+		copy_if(files.begin(), files.end(), back_inserter(filteredFiles), [maxDate](const shared_ptr<MediaFile>& file) { return compareDates(file->getUploadDate(), maxDate); });
 		break;
 	}
 	}
 	system("cls");
 	if (filteredFiles.empty()) cout << "По вашему запросу ничего не найдено.\n";
 	else filesTable(filteredFiles);
-	wait();
 	return;
 }
 
