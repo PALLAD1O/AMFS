@@ -165,11 +165,12 @@ static int userMenu(const shared_ptr<User>& currentUser) {
 	cout << "\t2. Загрузить файл.\n";
 	cout << "\t3. Мои файлы.\n";
 	cout << "\t4. Выставить файл на продажу.\n";
-	cout << "\t5. Приобрести файл.\n";
-	cout << "\t6. Файлы в открытом доступе.\n";
+	cout << "\t5. Снять файл с продажи.\n";
+	cout << "\t6. Приобрести файл.\n";
+	cout << "\t7. Файлы в открытом доступе.\n";
 	cout << "\t0. Выход из аккаунта пользователя.\n";
 	cout << "Ваш выбор: ";
-	while (!(cin >> sw) || sw < 0 || sw > 6 || cin.peek() != '\n') {
+	while (!(cin >> sw) || sw < 0 || sw > 7 || cin.peek() != '\n') {
 		cout << "Ошибка ввода, повторите попытку: ";
 		cin.clear();
 		cin.ignore(1000, '\n');
@@ -360,11 +361,15 @@ int main() {
 					wait();
 					break;
 				}
-				case 5: /* Приобрести файл */
+				case 5: /* Снять файл с продажи */
+					currentUser->delistMediaFile();
+					wait();
+					break;
+				case 6: /* Приобрести файл */
 					currentUser->buyMediaFile(catalog, allUsers, allPurchases);
 					wait();
 					break;
-				case 6: /* Файлы в открытом доступе */
+				case 7: /* Файлы в открытом доступе */
 					cout << "В разработке...\n";
 					wait();
 					break;
