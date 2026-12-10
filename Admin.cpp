@@ -231,7 +231,7 @@ bool Admin::adminProfile(vector<shared_ptr<Admin>>& admins, const filesystem::pa
 	}
 }
 
-int Admin::allUsersList(const vector<shared_ptr<User>>& users, bool canel = false) {
+int Admin::allUsersList(const vector<shared_ptr<User>>& users, bool canel) {
 	cout << setfill('-') << "+" << setw(93) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(92) << /* 38 пробелов */ "                                      Все пользователи" << "|" << "\n" << right;
 	cout << setfill('-') << "+" << setw(5) << "+" << setw(49) << "+" << setw(13) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
@@ -248,7 +248,7 @@ int Admin::allUsersList(const vector<shared_ptr<User>>& users, bool canel = fals
 	}
 	return users.size();
 }
-int Admin::blockedUsersList(const vector<shared_ptr<User>>& users, bool canel = false) {
+int Admin::blockedUsersList(const vector<shared_ptr<User>>& users, bool canel) {
 	int k = 0;
 	cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(85) << /* 28 пробелов */ "                            Заблокированные пользователи" << "|" << "\n" << right;
@@ -266,7 +266,7 @@ int Admin::blockedUsersList(const vector<shared_ptr<User>>& users, bool canel = 
 	}
 	return k;
 }
-int Admin::activeUsersList(const vector<shared_ptr<User>>& users, bool canel = false) {
+int Admin::activeUsersList(const vector<shared_ptr<User>>& users, bool canel) {
 	int k = 0;
 	cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(85) << /* 32 пробела */ "                                Активные пользователи" << "|" << "\n" << right;
@@ -398,7 +398,7 @@ void Admin::userManagement(vector<shared_ptr<User>>& users, const filesystem::pa
 	}
 }
 
-int Admin::uncheckedFilesTable(queue<shared_ptr<MediaFile>> uncheckedFiles, bool canel = false) {
+int Admin::uncheckedFilesTable(queue<shared_ptr<MediaFile>> uncheckedFiles, bool canel) {
 	int k = 0, uncheckedFilesCount = uncheckedFiles.size();
 	cout << setfill('-') << "+" << setw(104) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(103) << /* 33 пробела */ "                                 Не проверенные медиафайлы" << "|" << "\n" << right;

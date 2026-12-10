@@ -11,6 +11,21 @@ using namespace std;
 string cinPassword();
 int logInOrSignUp();
 void wait();
+string toLower(string str);
+static bool compareDates(const string& date1, const string& date2) {
+	int day1 = stoi(date1.substr(0, 2));
+	int month1 = stoi(date1.substr(3, 2));
+	int year1 = stoi(date1.substr(6, 4));
+
+	int day2 = stoi(date2.substr(0, 2));
+	int month2 = stoi(date2.substr(3, 2));
+	int year2 = stoi(date2.substr(6, 4));
+
+	if (year1 != year2) return (year1 < year2) ? false : true;
+	if (month1 != month2) return (month1 < month2) ? false : true;
+	if (day1 != day2) return (day1 < day2) ? false : true;
+	return true;
+}
 
 User::User(int UserId, string Login, string Password, int Balance, int SoldFilesCount, bool IsBlocked) : login(Login), password(Password), userId(UserId), balance(Balance), soldFilesCount(SoldFilesCount), isBlocked(IsBlocked) {
 	usersCount++;
@@ -31,8 +46,10 @@ string User::getSecurePassword() const {
 float User::getBalance() const { return balance / 100.0; }
 bool User::getIsBlocked() const { return isBlocked; }
 vector<shared_ptr<MediaFile>>& User::getPurchasedFiles_ref() { return purchasedFiles; }
+vector<shared_ptr<MediaFile>> User::getPurchasedFiles() { return purchasedFiles; }
 int User::getPurchasedFilesCount() const { return purchasedFiles.size(); }
 vector<shared_ptr<MediaFile>>& User::getUploadedFiles_ref() { return uploadedFiles; }
+vector<shared_ptr<MediaFile>> User::getUploadedFiles() { return uploadedFiles; }
 int User::getUploadedFilesCount() const { return uploadedFiles.size(); }
 int User::getSoldFilesCount() const { return soldFilesCount; }
 
@@ -286,7 +303,7 @@ bool User::userProfile(vector<shared_ptr<User>>& users) {
 	}
 }
 
-int User::viewUploadedFiles(bool canel = false) const {
+int User::viewUploadedFiles(bool canel) const {
 	int k = 0;
 	cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(66) << /* 43 пробела */ "                                           Все файлы пользователя " << setw(66) << login << "|" << "\n" << right;
@@ -312,7 +329,7 @@ int User::viewUploadedFiles(bool canel = false) const {
 	}
 	return k;
 }
-int User::filesTable(vector<shared_ptr<MediaFile>>& files, bool canel = false) const {
+int User::filesTable(vector<shared_ptr<MediaFile>>& files, bool canel) const {
 	int k = 0;
 	cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(132) << /* 58 пробелов */ "                                                          Файлы в каталоге" << "|" << "\n" << right;
@@ -431,6 +448,611 @@ void User::buyMediaFile(vector<shared_ptr<MediaFile>>& catalog, vector<shared_pt
 		cout << "На балансе недостаточно средств!\n";
 		cout << "Пополните баланс и повторите попытку!\n";
 	}
+}
+
+void User::editMediaFile() {
+	vector<shared_ptr<MediaFile>> editableFiles;
+	for (const shared_ptr<MediaFile>& file : uploadedFiles) if (file->getOwnerId() == this->userId && file->getLicenseType() == LicenseType::NULLTYPE) editableFiles.push_back(file);
+	system("cls");
+	int sw, filesCount = filesTable(editableFiles, true);
+	cout << "Выберите номер медиафайла для редактирования: ";
+	while (!(cin >> sw) || sw < 0 || sw > editableFiles.size() || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	if (sw == 0) {
+		cout << "Вы отменили выбор!\n";
+		wait();
+		return;
+	}
+	shared_ptr<MediaFile> selectedFile = editableFiles[sw - 1];
+	system("cls");
+	cout << "Редактирование файла: " << selectedFile->getTitle() << "\n\n";
+	int fieldChoice;
+	if (auto imageFile = dynamic_pointer_cast<ImageFile>(selectedFile)) {
+		cout << "Какое поле вы хотите изменить?\n";
+		cout << "\t1. Название\n";
+		cout << "\t2. Автор\n";
+		cout << "\t3. Ширина (px)\n";
+		cout << "\t4. Высота (px)\n";
+		cout << "\t5. Цветовая модель\n";
+		cout << "\t0. Отмена\n";
+		cout << "Ваш выбор: ";
+		while (!(cin >> fieldChoice) || fieldChoice < 0 || fieldChoice > 5 || cin.peek() != '\n') {
+			cout << "Ошибка ввода, повторите попытку: ";
+			cin.clear();
+			cin.ignore(1000, '\n');
+		}
+		cin.ignore();
+		if (fieldChoice == 0) return;
+		switch (fieldChoice) {
+		case 1:
+		{
+			string newTitle;
+			cout << "Введите новое название: ";
+			do {
+				getline(cin, newTitle);
+				if (newTitle == "") cout << "Название не может быть пустым!\n";
+			} while (newTitle == "");
+			imageFile->setTitle(newTitle);
+			break;
+		}
+		case 2:
+		{
+			string newAuthor;
+			cout << "Введите новое имя автора: ";
+			do {
+				getline(cin, newAuthor);
+				if (newAuthor == "") cout << "Имя автора не может быть пустым!\n";
+			} while (newAuthor == "");
+			imageFile->setAuthor(newAuthor);
+			break;
+		}
+		case 3:
+		{
+			int newWidth;
+			cout << "Введите новую ширину (px): ";
+			while (!(cin >> newWidth) || newWidth <= 0 || cin.peek() != '\n') {
+				cout << "Ошибка ввода, повторите попытку: ";
+				cin.clear();
+				cin.ignore(1000, '\n');
+			}
+			imageFile->setWidth(newWidth);
+			int colorModelInt = (imageFile->getColorModel() == ColorModel::CMYK) ? 4 : 3;
+			imageFile->setFileSize(newWidth * imageFile->getHeight() * colorModelInt);
+			break;
+		}
+		case 4:
+		{
+			int newHeight;
+			cout << "Введите новую высоту (px): ";
+			while (!(cin >> newHeight) || newHeight <= 0 || cin.peek() != '\n') {
+				cout << "Ошибка ввода, повторите попытку: ";
+				cin.clear();
+				cin.ignore(1000, '\n');
+			}
+			imageFile->setHeight(newHeight);
+			int colorModelInt = (imageFile->getColorModel() == ColorModel::CMYK) ? 4 : 3;
+			imageFile->setFileSize(imageFile->getWidth() * newHeight * colorModelInt);
+			break;
+		}
+		case 5:
+		{
+			int colorModelInt;
+			cout << "Выберите новую цветовую модель:\n";
+			cout << "\t1. RGB\n";
+			cout << "\t2. CMYK\n";
+			cout << "\t3. HSB/HSV\n";
+			cout << "Ваш выбор: ";
+			while (!(cin >> colorModelInt) || colorModelInt < 1 || colorModelInt > 3 || cin.peek() != '\n') {
+				cout << "Ошибка ввода, повторите попытку: ";
+				cin.clear();
+				cin.ignore(1000, '\n');
+			}
+			ColorModel newColorModel;
+			switch (colorModelInt) {
+			case 1: newColorModel = ColorModel::RGB; break;
+			case 2: newColorModel = ColorModel::CMYK; break;
+			case 3: newColorModel = ColorModel::HSBHSV; break;
+			}
+			imageFile->setColorModel(newColorModel);
+			int multiplier = (colorModelInt == 1) ? 3 : (colorModelInt == 2) ? 4 : 3;
+			imageFile->setFileSize(imageFile->getWidth() * imageFile->getHeight() * multiplier);
+			break;
+		}
+		}
+	} else if (auto audioFile = dynamic_pointer_cast<AudioFile>(selectedFile)) {
+		cout << "Какое поле вы хотите изменить?\n";
+		cout << "\t1. Название\n";
+		cout << "\t2. Автор\n";
+		cout << "\t3. Длительность (сек)\n";
+		cout << "\t4. Битрейт (кбит/с)\n";
+		cout << "\t5. Жанр\n";
+		cout << "\t0. Отмена\n";
+		cout << "Ваш выбор: ";
+		while (!(cin >> fieldChoice) || fieldChoice < 0 || fieldChoice > 5 || cin.peek() != '\n') {
+			cout << "Ошибка ввода, повторите попытку: ";
+			cin.clear();
+			cin.ignore(1000, '\n');
+		}
+		cin.ignore();
+		if (fieldChoice == 0) return;
+		switch (fieldChoice) {
+		case 1:
+		{
+			string newTitle;
+			cout << "Введите новое название: ";
+			do {
+				getline(cin, newTitle);
+				if (newTitle == "") cout << "Название не может быть пустым!\n";
+			} while (newTitle == "");
+			audioFile->setTitle(newTitle);
+			break;
+		}
+		case 2:
+		{
+			string newAuthor;
+			cout << "Введите новое имя автора: ";
+			do {
+				getline(cin, newAuthor);
+				if (newAuthor == "") cout << "Имя автора не может быть пустым!\n";
+			} while (newAuthor == "");
+			audioFile->setAuthor(newAuthor);
+			break;
+		}
+		case 3:
+		{
+			int newDuration;
+			cout << "Введите новую длительность (сек): ";
+			while (!(cin >> newDuration) || newDuration <= 0 || cin.peek() != '\n') {
+				cout << "Ошибка ввода, повторите попытку: ";
+				cin.clear();
+				cin.ignore(1000, '\n');
+			}
+			audioFile->setDuration(newDuration);
+			audioFile->setFileSize(newDuration * audioFile->getBitrate());
+			break;
+		}
+		case 4:
+		{
+			int newBitrate;
+			cout << "Введите новый битрейт (кбит/с): ";
+			while (!(cin >> newBitrate) || newBitrate <= 0 || cin.peek() != '\n') {
+				cout << "Ошибка ввода, повторите попытку: ";
+				cin.clear();
+				cin.ignore(1000, '\n');
+			}
+			audioFile->setBitrate(newBitrate);
+			audioFile->setFileSize(audioFile->getDuration() * newBitrate);
+			break;
+		}
+		case 5:
+		{
+			string newGenre;
+			cout << "Введите новый жанр: ";
+			do {
+				getline(cin, newGenre);
+				if (newGenre == "") cout << "Жанр не может быть пустым!\n";
+			} while (newGenre == "");
+			audioFile->setGenre(newGenre);
+			break;
+		}
+		}
+	} else if (auto videoFile = dynamic_pointer_cast<VideoFile>(selectedFile)) {
+		cout << "Какое поле вы хотите изменить?\n";
+		cout << "\t1. Название\n";
+		cout << "\t2. Автор\n";
+		cout << "\t3. Длительность (сек)\n";
+		cout << "\t4. Ширина (px)\n";
+		cout << "\t5. Высота (px)\n";
+		cout << "\t0. Отмена\n";
+		cout << "Ваш выбор: ";
+		while (!(cin >> fieldChoice) || fieldChoice < 0 || fieldChoice > 5 || cin.peek() != '\n') {
+			cout << "Ошибка ввода, повторите попытку: ";
+			cin.clear();
+			cin.ignore(1000, '\n');
+		}
+		cin.ignore();
+		if (fieldChoice == 0) return;
+		switch (fieldChoice) {
+		case 1:
+		{
+			string newTitle;
+			cout << "Введите новое название: ";
+			do {
+				getline(cin, newTitle);
+				if (newTitle == "") cout << "Название не может быть пустым!\n";
+			} while (newTitle == "");
+			videoFile->setTitle(newTitle);
+			break;
+		}
+		case 2:
+		{
+			string newAuthor;
+			cout << "Введите новое имя автора: ";
+			do {
+				getline(cin, newAuthor);
+				if (newAuthor == "") cout << "Имя автора не может быть пустым!\n";
+			} while (newAuthor == "");
+			videoFile->setAuthor(newAuthor);
+			break;
+		}
+		case 3:
+		{
+			int newDuration;
+			cout << "Введите новую длительность (сек): ";
+			while (!(cin >> newDuration) || newDuration <= 0 || cin.peek() != '\n') {
+				cout << "Ошибка ввода, повторите попытку: ";
+				cin.clear();
+				cin.ignore(1000, '\n');
+			}
+			videoFile->setDuration(newDuration);
+			videoFile->setFileSize(videoFile->getWidth() * videoFile->getHeight() * newDuration);
+			break;
+		}
+		case 4:
+		{
+			int newWidth;
+			cout << "Введите новую ширину (px): ";
+			while (!(cin >> newWidth) || newWidth <= 0 || cin.peek() != '\n') {
+				cout << "Ошибка ввода, повторите попытку: ";
+				cin.clear();
+				cin.ignore(1000, '\n');
+			}
+			videoFile->setWidth(newWidth);
+			videoFile->setFileSize(newWidth * videoFile->getHeight() * videoFile->getDuration());
+			break;
+		}
+		case 5:
+		{
+			int newHeight;
+			cout << "Введите новую высоту (px): ";
+			while (!(cin >> newHeight) || newHeight <= 0 || cin.peek() != '\n') {
+				cout << "Ошибка ввода, повторите попытку: ";
+				cin.clear();
+				cin.ignore(1000, '\n');
+			}
+			videoFile->setHeight(newHeight);
+			videoFile->setFileSize(videoFile->getWidth() * newHeight * videoFile->getDuration());
+			break;
+		}
+		}
+	}
+	cout << "Поле успешно изменено!\n";
+	wait();
+}
+void User::deleteUploadedFile() {
+	vector<shared_ptr<MediaFile>> deletableFiles;
+	for (const shared_ptr<MediaFile>& file : uploadedFiles) if (file->getOwnerId() == this->userId && file->getLicenseType() == LicenseType::NULLTYPE) deletableFiles.push_back(file);
+	system("cls");
+	int choice, filesCount = filesTable(deletableFiles);
+	cout << "Выберите номер файла для удаления: ";
+	while (!(cin >> choice) || choice < 0 || choice > deletableFiles.size() || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	if (choice == 0) return;
+	shared_ptr<MediaFile> selectedFile = deletableFiles[choice - 1];
+	cout << "Вы уверены, что хотите удалить файл '" << selectedFile->getTitle() << "'?\n";
+	cout << "Файл останется у покупателей, но будет удалён из вашего профиля.\n";
+	cout << "\t1. Да, удалить\n";
+	cout << "\t0. Отмена\n";
+	int confirm;
+	while (!(cin >> confirm) || confirm < 0 || confirm > 1 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	if (confirm == 0) return;
+	selectedFile->setOwnerId(0);
+	for (int i = 0; i < uploadedFiles.size(); ++i) {
+		if (uploadedFiles[i] == selectedFile) {
+			uploadedFiles.erase(uploadedFiles.begin() + i);
+			break;
+		}
+	}
+	cout << "Файл успешно удалён!\n";
+	wait();
+}
+void User::deletePurchasedFile(vector<shared_ptr<Purchase>>& allPurchases) {
+	if (purchasedFiles.empty()) {
+		cout << "У вас нет купленных файлов!\n";
+		wait();
+		return;
+	}
+	system("cls");
+	int choice, filesCount = filesTable(purchasedFiles, true);
+	cout << "Выберите номер купленного файла для удаления: ";
+	while (!(cin >> choice) || choice < 0 || choice > purchasedFiles.size() || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	if (choice == 0) return;
+	shared_ptr<MediaFile> selectedFile = purchasedFiles[choice - 1];
+	int mediaId = selectedFile->getId();
+	cout << "Вы уверены, что хотите удалить файл '" << selectedFile->getTitle() << "' из купленных?\n";
+	cout << "\t1. Да, удалить\n";
+	cout << "\t0. Отмена\n";
+	int confirm;
+	while (!(cin >> confirm) || confirm < 0 || confirm > 1 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	if (confirm == 0) return;
+	for (int i = 0; i < purchasedFiles.size(); ++i) {
+		if (purchasedFiles[i] == selectedFile) {
+			purchasedFiles.erase(purchasedFiles.begin() + i);
+			break;
+		}
+	}
+	for (int i = 0; i < allPurchases.size(); ++i) {
+		if (allPurchases[i]->getUserId() == this->userId &&
+			allPurchases[i]->getMediaId() == mediaId) {
+			allPurchases.erase(allPurchases.begin() + i);
+			break;
+		}
+	}
+	cout << "Файл успешно удалён из купленных!\n";
+	wait();
+}
+void User::searchFiles(const vector<shared_ptr<MediaFile>>& files) {
+	vector<shared_ptr<MediaFile>> results;
+	if (files.empty()) {
+		cout << "Нет файлов для поиска!\n";
+		wait();
+		return;
+	}
+	int searchType;
+	cout << "По какому полю выполнить поиск?\n";
+	cout << "\t1. По названию\n";
+	cout << "\t2. По автору\n";
+	cout << "\t3. По дате загрузки\n";
+	cout << "\t4. По ID\n";
+	cout << "\t5. По типу файла\n";
+	cout << "\t0. Отмена\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> searchType) || searchType < 0 || searchType > 5 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	if (searchType == 0) return;
+	switch (searchType) {
+	case 1:
+	{
+		string query;
+		cout << "Введите название (или его часть): ";
+		getline(cin, query);
+		string queryLower = toLower(query);
+		for (int i = 0; i < files.size(); ++i) {
+			string titleLower = toLower(files[i]->getTitle());
+			if (titleLower.find(queryLower) != string::npos) {
+				results.push_back(files[i]);
+			}
+		}
+		break;
+	}
+	case 2:
+	{
+		string query;
+		cout << "Введите имя автора (или его часть): ";
+		getline(cin, query);
+		string queryLower = toLower(query);
+		for (int i = 0; i < files.size(); ++i) {
+			string authorLower = toLower(files[i]->getAuthor());
+			if (authorLower.find(queryLower) != string::npos) {
+				results.push_back(files[i]);
+			}
+		}
+		break;
+	}
+	case 3:
+	{
+		string query;
+		cout << "Введите дату загрузки (ДД.ММ.ГГГГ): ";
+		getline(cin, query);
+		for (int i = 0; i < files.size(); ++i) {
+			if (files[i]->getUploadDate() == query) {
+				results.push_back(files[i]);
+			}
+		}
+		break;
+	}
+	case 4:
+	{
+		int queryId;
+		cout << "Введите ID файла: ";
+		while (!(cin >> queryId) || cin.peek() != '\n') {
+			cout << "Ошибка ввода, повторите попытку: ";
+			cin.clear();
+			cin.ignore(1000, '\n');
+		}
+		cin.ignore();
+		for (int i = 0; i < files.size(); ++i) {
+			if (files[i]->getId() == queryId) {
+				results.push_back(files[i]);
+			}
+		}
+		break;
+	}
+	case 5:
+	{
+		int typeChoice;
+		cout << "Выберите тип файла:\n";
+		cout << "\t1. Изображение\n";
+		cout << "\t2. Аудио\n";
+		cout << "\t3. Видео\n";
+		cout << "Ваш выбор: ";
+		while (!(cin >> typeChoice) || typeChoice < 1 || typeChoice > 3 || cin.peek() != '\n') {
+			cout << "Ошибка ввода, повторите попытку: ";
+			cin.clear();
+			cin.ignore(1000, '\n');
+		}
+		cin.ignore();
+		MediaType targetType;
+		switch (typeChoice) {
+		case 1: targetType = MediaType::IMAGE; break;
+		case 2: targetType = MediaType::AUDIO; break;
+		case 3: targetType = MediaType::VIDEO; break;
+		}
+		for (int i = 0; i < files.size(); ++i) {
+			if (files[i]->getMediaType() == targetType) {
+				results.push_back(files[i]);
+			}
+		}
+		break;
+	}
+	}
+	system("cls");
+	if (results.empty()) {
+		cout << "По вашему запросу ничего не найдено.\n";
+	} else filesTable(results);
+	wait();
+	return;
+}
+void User::sortFiles(const vector<shared_ptr<MediaFile>>& files)
+{
+	if (files.empty()) {
+		cout << "Нет файлов для сортировки!\n";
+		wait();
+		return;
+	}
+	vector<shared_ptr<MediaFile>> sortedFiles = files;
+	int sortField;
+	cout << "По какому полю выполнить сортировку?\n";
+	cout << "\t1. По названию\n";
+	cout << "\t2. По автору\n";
+	cout << "\t3. По дате загрузки\n";
+	cout << "\t4. По размеру файла\n";
+	cout << "\t5. По цене\n";
+	cout << "\t0. Отмена\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> sortField) || sortField < 0 || sortField > 5 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	if (sortField == 0) return;
+	int direction;
+	cout << "Выберите направление сортировки:\n";
+	cout << "\t1. По возрастанию\n";
+	cout << "\t2. По убыванию\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> direction) || direction < 1 || direction > 2 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	switch (sortField) {
+	case 1:
+	{
+		if (direction == 1) sort(sortedFiles.begin(), sortedFiles.end(), [](const shared_ptr<MediaFile>& a, const shared_ptr<MediaFile>& b) { return toLower(a->getTitle()) < toLower(b->getTitle()); });
+		else sort(sortedFiles.begin(), sortedFiles.end(), [](const shared_ptr<MediaFile>& a, const shared_ptr<MediaFile>& b) { return toLower(a->getTitle()) > toLower(b->getTitle()); });
+		break;
+	}
+	case 2:
+	{
+		if (direction == 1) sort(sortedFiles.begin(), sortedFiles.end(), [](const shared_ptr<MediaFile>& a, const shared_ptr<MediaFile>& b) { return toLower(a->getAuthor()) < toLower(b->getAuthor()); });
+		else sort(sortedFiles.begin(), sortedFiles.end(), [](const shared_ptr<MediaFile>& a, const shared_ptr<MediaFile>& b) { return toLower(a->getAuthor()) > toLower(b->getAuthor()); });
+		break;
+	}
+	case 3:
+	{
+		if (direction == 1) sort(sortedFiles.begin(), sortedFiles.end(), [](const shared_ptr<MediaFile>& a, const shared_ptr<MediaFile>& b) { return !compareDates(a->getUploadDate(), b->getUploadDate()); });
+		else sort(sortedFiles.begin(), sortedFiles.end(), [](const shared_ptr<MediaFile>& a, const shared_ptr<MediaFile>& b) { return compareDates(a->getUploadDate(), b->getUploadDate()); });
+		break;
+	}
+	case 4:
+	{
+		if (direction == 1) sort(sortedFiles.begin(), sortedFiles.end(), [](const shared_ptr<MediaFile>& a, const shared_ptr<MediaFile>& b) { return a->getFileSize() < b->getFileSize(); });
+		else sort(sortedFiles.begin(), sortedFiles.end(), [](const shared_ptr<MediaFile>& a, const shared_ptr<MediaFile>& b) { return a->getFileSize() > b->getFileSize(); });
+		break;
+	}
+	case 5:
+	{
+		if (direction == 1) sort(sortedFiles.begin(), sortedFiles.end(), [](const shared_ptr<MediaFile>& a, const shared_ptr<MediaFile>& b) { return a->getPrice() < b->getPrice(); });
+		else sort(sortedFiles.begin(), sortedFiles.end(), [](const shared_ptr<MediaFile>& a, const shared_ptr<MediaFile>& b) { return a->getPrice() > b->getPrice(); });
+		break;
+	}
+	}
+	system("cls");
+	filesTable(sortedFiles);
+	wait();
+	return;
+}
+void User::filterFiles(const vector<shared_ptr<MediaFile>>& files) {
+	int filterType;
+	cout << "По какому критерию выполнить фильтрацию?\n";
+	cout << "\t1. По цене (не выше указанной)\n";
+	cout << "\t2. По размеру файла (не выше указанного)\n";
+	cout << "\t3. По дате загрузки (не позже указанной)\n";
+	cout << "\t0. Отмена\n";
+	cout << "Ваш выбор: ";
+	while (!(cin >> filterType) || filterType < 0 || filterType > 3 || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	if (filterType == 0) return;
+	vector<shared_ptr<MediaFile>> filteredFiles;
+	switch (filterType) {
+	case 1:
+	{
+		float maxPrice;
+		cout << "Введите максимальную цену: ";
+		while (!(cin >> maxPrice) || maxPrice < 0 || cin.peek() != '\n') {
+			cout << "Ошибка ввода, повторите попытку: ";
+			cin.clear();
+			cin.ignore(1000, '\n');
+		}
+		cin.ignore();
+		copy_if(files.begin(), files.end(), back_inserter(filteredFiles), [maxPrice](const shared_ptr<MediaFile>& file) { return file->getPrice() <= maxPrice; });
+		break;
+	}
+	case 2:
+	{
+		int maxSize;
+		cout << "Введите максимальный размер файла (в байтах): ";
+		while (!(cin >> maxSize) || maxSize <= 0 || cin.peek() != '\n') {
+			cout << "Ошибка ввода, повторите попытку: ";
+			cin.clear();
+			cin.ignore(1000, '\n');
+		}
+		cin.ignore();
+		copy_if(files.begin(), files.end(), back_inserter(filteredFiles), [maxSize](const shared_ptr<MediaFile>& file) { return file->getFileSize() <= maxSize; });
+		break;
+	}
+	case 3:
+	{
+		string maxDate;
+		cout << "Введите максимальную дату загрузки (ДД.ММ.ГГГГ): ";
+		getline(cin, maxDate);
+
+		copy_if(files.begin(), files.end(), back_inserter(filteredFiles),
+			[maxDate](const shared_ptr<MediaFile>& file) {
+				return compareDates(file->getUploadDate(), maxDate);
+			});
+		break;
+	}
+	}
+	system("cls");
+	if (filteredFiles.empty()) cout << "По вашему запросу ничего не найдено.\n";
+	else filesTable(filteredFiles);
+	wait();
+	return;
 }
 
 void User::saveUsersToFile(const std::vector<std::shared_ptr<User>>& users, const filesystem::path fusersname) {

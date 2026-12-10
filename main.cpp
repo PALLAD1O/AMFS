@@ -39,6 +39,7 @@
 #include <vector>
 #include <queue>
 #include <memory>
+#include <algorithm>
 #include <conio.h>
 #include <windows.h>
 #include "Enums.h"
@@ -78,6 +79,10 @@ string getCurrentDate() {
 	year = to_string(st.wYear);
 	date = day + "." + month + "." + year;
 	return date;
+}
+static string toLower(string str) {
+	for (int i = 0; i < str.size(); ++i) str[i] = tolower(str[i]);
+	return str;
 }
 static int mainMenu() {
 	int sw;
@@ -348,9 +353,198 @@ int main() {
 					break;
 				}
 				case 3: /* Файлы пользователя */
-					cout << "В разработке...\n";
-					wait();
+				{
+					bool cont = true;
+					int sw;
+					do {
+						system("cls");
+						cout << "Файлы пользователя:\n";
+						cout << "\t1. Все файлы.\n";
+						cout << "\t2. Загруженные файлы.\n";
+						cout << "\t3. Купленные файлы.\n";
+						cout << "\t0. Назад.\n";
+						while (!(cin >> sw) || sw < 0 || sw > 3 || cin.peek() != '\n') {
+							cout << "Ошибка ввода, повторите попытку: ";
+							cin.clear();
+							cin.ignore(1000, '\n');
+						}
+						cin.ignore();
+						system("cls");
+						switch (sw) {
+						case 1:
+						{
+							int sw1;
+							bool cont1 = true;
+							vector<shared_ptr<MediaFile>> files = currentUser->getUploadedFiles();
+							files.insert(files.end(), currentUser->getPurchasedFiles().begin(), currentUser->getPurchasedFiles().end());
+							do {
+								cout << "Все файлы пользователя:\n";
+								cout << "\t1. Просмотр.\n";
+								cout << "\t2. Поиск.\n";
+								cout << "\t3. Сортировка.\n";
+								cout << "\t4. Фильтрация.\n";
+								cout << "\t0. Назад.\n";
+								while (!(cin >> sw1) || sw1 < 0 || sw1 > 4 || cin.peek() != '\n') {
+									cout << "Ошибка ввода, повторите попытку: ";
+									cin.clear();
+									cin.ignore(1000, '\n');
+								}
+								cin.ignore();
+								switch (sw1) {
+								case 1: 
+								{
+									currentUser->filesTable(files);
+									wait();
+									break;
+								}
+								case 2: 
+								{
+									currentUser->searchFiles(files);
+									wait();
+									break;
+								}
+								case 3: 
+								{
+									currentUser->sortFiles(files);
+									wait();
+									break;
+								}
+								case 4: 
+								{
+									currentUser->filterFiles(files);
+									wait();
+									break;
+								}
+								case 0: cont1 = false;
+									break;
+								}
+							} while (cont1);
+							break;
+						}
+						case 2:
+						{
+							int sw1;
+							bool cont1 = true;
+							do {
+								cout << "Загруженные файлы пользователя:\n";
+								cout << "\t1. Просмотр.\n";
+								cout << "\t2. Поиск.\n";
+								cout << "\t3. Сортировка.\n";
+								cout << "\t4. Фильтрация.\n";
+								cout << "\t5. Редактирование.\n";
+								cout << "\t6. Удаление.\n";
+								cout << "\t0. Назад.\n";
+								while (!(cin >> sw1) || sw1 < 0 || sw1 > 6 || cin.peek() != '\n') {
+									cout << "Ошибка ввода, повторите попытку: ";
+									cin.clear();
+									cin.ignore(1000, '\n');
+								}
+								cin.ignore();
+								switch (sw1) {
+								case 1:
+								{
+									currentUser->filesTable(currentUser->getUploadedFiles_ref());
+									wait();
+									break;
+								}
+								case 2:
+								{
+									currentUser->searchFiles(currentUser->getUploadedFiles_ref());
+									wait();
+									break;
+								}
+								case 3:
+								{
+									currentUser->sortFiles(currentUser->getUploadedFiles_ref());
+									wait();
+									break;
+								}
+								case 4:
+								{
+									currentUser->filterFiles(currentUser->getUploadedFiles_ref());
+									wait();
+									break;
+								}
+								case 5:
+								{
+									currentUser->editMediaFile();
+									wait();
+									break;
+								}
+								case 6:
+								{
+									currentUser->deleteUploadedFile();
+									wait();
+									break;
+								}
+								case 0: cont1 = false;
+									break;
+								}
+							} while (cont1);
+							break;
+						}
+						case 3:
+						{
+							int sw1;
+							bool cont1 = true;
+							do {
+								cout << "Купленные файлы пользователя:\n";
+								cout << "\t1. Просмотр.\n";
+								cout << "\t2. Поиск.\n";
+								cout << "\t3. Сортировка.\n";
+								cout << "\t4. Фильтрация.\n";
+								cout << "\t5. Удаление.\n";
+								cout << "\t0. Назад.\n";
+								while (!(cin >> sw1) || sw1 < 0 || sw1 > 5 || cin.peek() != '\n') {
+									cout << "Ошибка ввода, повторите попытку: ";
+									cin.clear();
+									cin.ignore(1000, '\n');
+								}
+								cin.ignore();
+								switch (sw1) {
+								case 1:
+								{
+									currentUser->filesTable(currentUser->getPurchasedFiles_ref());
+									wait();
+									break;
+								}
+								case 2:
+								{
+									currentUser->searchFiles(currentUser->getPurchasedFiles_ref());
+									wait();
+									break;
+								}
+								case 3:
+								{
+									currentUser->sortFiles(currentUser->getPurchasedFiles_ref());
+									wait();
+									break;
+								}
+								case 4:
+								{
+									currentUser->filterFiles(currentUser->getPurchasedFiles_ref());
+									wait();
+									break;
+								}
+								case 5:
+								{
+									currentUser->deletePurchasedFile(allPurchases);
+									wait();
+									break;
+								}
+								case 0: cont1 = false;
+									break;
+								}
+							} while (cont1);
+							break;
+						}
+						case 0: cont = false;
+							break;
+						}
+					} while (cont);
+
 					break;
+				}
 				case 4: /* Выставить файл на продажу */
 				{
 					shared_ptr<MediaFile> file = currentUser->saleMediaFile();
@@ -370,7 +564,53 @@ int main() {
 					wait();
 					break;
 				case 7: /* Файлы в открытом доступе */
-					cout << "В разработке...\n";
+				{
+					int sw1;
+					bool cont1 = true;
+					do {
+						cout << "Каталог файлов:\n";
+						cout << "\t1. Просмотр.\n";
+						cout << "\t2. Поиск.\n";
+						cout << "\t3. Сортировка.\n";
+						cout << "\t4. Фильтрация.\n";
+						cout << "\t0. Назад.\n";
+						while (!(cin >> sw1) || sw1 < 0 || sw1 > 4 || cin.peek() != '\n') {
+							cout << "Ошибка ввода, повторите попытку: ";
+							cin.clear();
+							cin.ignore(1000, '\n');
+						}
+						cin.ignore();
+						switch (sw1) {
+						case 1:
+						{
+							currentUser->filesTable(catalog);
+							wait();
+							break;
+						}
+						case 2:
+						{
+							currentUser->searchFiles(catalog);
+							wait();
+							break;
+						}
+						case 3:
+						{
+							currentUser->sortFiles(catalog);
+							wait();
+							break;
+						}
+						case 4:
+						{
+							currentUser->filterFiles(catalog);
+							wait();
+							break;
+						}
+						case 0: cont1 = false;
+							break;
+						}
+					} while (cont1);
+					break;
+				}
 					wait();
 					break;
 				case 0:	/* Выход из аккаунта пользователя */

@@ -31,8 +31,10 @@ public:
 	float getBalance() const;
 	bool getIsBlocked() const;
 	std::vector<std::shared_ptr<MediaFile>>& getPurchasedFiles_ref();
+	std::vector<std::shared_ptr<MediaFile>> getPurchasedFiles();
 	int getPurchasedFilesCount() const;
 	std::vector<std::shared_ptr<MediaFile>>& getUploadedFiles_ref();
+	std::vector<std::shared_ptr<MediaFile>> getUploadedFiles();
 	int getUploadedFilesCount() const;
 	int getSoldFilesCount() const;
 
@@ -59,6 +61,13 @@ public:
 	std::shared_ptr<MediaFile> saleMediaFile();
 	void delistMediaFile();
 	void buyMediaFile(std::vector<std::shared_ptr<MediaFile>>& catalog, std::vector<std::shared_ptr<User>>& users, std::vector<std::shared_ptr<Purchase>>& purchases);
+
+	void editMediaFile();
+	void deleteUploadedFile();
+	void deletePurchasedFile(std::vector<std::shared_ptr<Purchase>>& allPurchases);
+	void searchFiles(const std::vector<std::shared_ptr<MediaFile>>& files);
+	void sortFiles(const std::vector<std::shared_ptr<MediaFile>>& files);
+	void filterFiles(const std::vector<std::shared_ptr<MediaFile>>& files);
 
 	static void saveUsersToFile(const std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fusersname);
 	static void loadUsersFromFile(std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fusersname);
