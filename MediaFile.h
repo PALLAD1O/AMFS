@@ -45,9 +45,10 @@ public:
 
 	virtual void buyMediaFile(int BuyerId) = 0;
 
-	static int mediaFilesTable(const std::vector<std::shared_ptr<MediaFile>>& mediaFiles);
 	virtual void informationToCheck() const = 0;
 
 	virtual void saveMediaFileToFile(std::ofstream& ffiles) const = 0;
 	static std::shared_ptr<MediaFile> loadMediaFileFromFile(std::ifstream& ffiles);
+
+	friend std::ostream& operator<<(std::ostream& os, const MediaFile& file);
 };

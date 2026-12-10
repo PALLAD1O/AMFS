@@ -5,8 +5,16 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <exception>
 #include "MediaFile.h"
 class Purchase;
+class InsufficientFundsException : public std::exception {
+private:
+	std::string message;
+public:
+	explicit InsufficientFundsException(const std::string& msg) : message(msg) {}
+	const char* what() const noexcept override { return message.c_str(); }
+};
 class User {
 	inline static int usersCount = 0;
 	int userId;

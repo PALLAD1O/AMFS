@@ -80,7 +80,7 @@ string getCurrentDate() {
 	date = day + "." + month + "." + year;
 	return date;
 }
-static string toLower(string str) {
+string toLower(string str) {
 	for (int i = 0; i < str.size(); ++i) str[i] = tolower(str[i]);
 	return str;
 }
@@ -282,7 +282,7 @@ int main() {
 	vector<shared_ptr<Purchase>> allPurchases;
 	queue<shared_ptr<MediaFile>> allUncheckedFiles;
 	vector<shared_ptr<MediaFile>> catalog;
-	/* Загрузка данных из файла */
+	/* Загрузка данных из файлов */
 	Admin::loadAdminsFromFile(allAdmins, fadminsname);
 	User::loadUsersFromFile(allUsers, fusersname);
 	MediaFileFabric::loadMediaFilesFromFile(allUsers, allFiles, ffilesname);
@@ -560,7 +560,12 @@ int main() {
 					wait();
 					break;
 				case 6: /* Приобрести файл */
-					currentUser->buyMediaFile(catalog, allUsers, allPurchases);
+					try {
+						currentUser->buyMediaFile(catalog, allUsers, allPurchases);
+					} catch (const InsufficientFundsException& e) {
+						cout << "Ошибка операции: " << e.what() << "\n";
+						cout << "Пожалуйста, пополните баланс в профиле перед покупкой.\n";
+					} 
 					wait();
 					break;
 				case 7: /* Файлы в открытом доступе */

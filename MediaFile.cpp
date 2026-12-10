@@ -28,16 +28,7 @@ void MediaFile::setUploadDate(string UploadDate) { uploadDate = UploadDate; }
 void MediaFile::setOwnerId(int OwnerId) { ownerId = OwnerId; }
 void MediaFile::setIsAvailableForSale(bool IsAvailableForSale) { IsAvailableForSale = IsAvailableForSale; }
 
-int MediaFile::mediaFilesTable(const vector<shared_ptr<MediaFile>>& mediaFiles) {
-	cout << setfill('-') << "+" << setw(116) << "+" << "\n" << setfill(' ');
-	cout << left << "|" << setw(115) << /* 38 пробелов */ "                                      Все медиафайлы" << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(13) << "+" << setw(7) << "+" << setw(11) << "+" << setw(14) << "+" << "\n" << setfill(' ');
-	cout << left << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(32) << /* 12 пробелов */ "            Название" << "|" << setw(32) << /* 13 пробелов */ "             Автор" << "|" << setw(12) << "ID владельца" << "|" << setw(6) << /* по 1 пробелу */ " Цена " << "|" << setw(10) << "Размер, МБ" << "|" << setw(13) << "Дата загрузки" << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(13) << "+" << setw(7) << "+" << setw(11) << "+" << setw(14) << "+" << "\n" << setfill(' ');
-	for (shared_ptr<MediaFile> mediaFile : mediaFiles) cout << left << "|" /* ... */ << "|" << "\n" << right;
-	if (getMediaFileCount() == 0) {
-		cout << left << "|" << setw(115) << "Нет ни одного медиафайла" << "|" << "\n" << right;
-		cout << setfill('-') << "+" << setw(116) << "+" << "\n" << setfill(' ');
-	} else cout << setfill('-') << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(13) << "+" << setw(7) << "+" << setw(11) << "+" << setw(14) << "+" << "\n" << setfill(' ');
-	return getMediaFileCount();
+ostream& operator<<(ostream& os, const MediaFile& file) {
+	os << "ID: " << file.id << " " << file.title << " (Автор: " << file.author << ", Дата: " << file.uploadDate << ", Владелец ID: " << file.ownerId << ")";
+	return os;
 }

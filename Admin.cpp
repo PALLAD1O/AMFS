@@ -104,6 +104,7 @@ shared_ptr<Admin> Admin::adminAuthorization(vector<shared_ptr<Admin>>& admins, c
 	case 1: return logIn(admins);
 	case 2: return signUp(admins, fkeyname);
 	case 0: cout << "Вы отменили выбор!\n";
+		wait();
 		return nullptr;
 	}
 }
@@ -205,6 +206,7 @@ bool Admin::adminProfile(vector<shared_ptr<Admin>>& admins, const filesystem::pa
 	while (true) {
 		system("cls");
 		cout << "\t\t\t\t\tПрофиль администратора: " << getLogin() << "\n\n";
+		cout << "ID: " << getAdminId() << "\n";
 		cout << "Логин: " << getLogin() << "\n";
 		cout << "Пароль: " << getSecurePassword() << "\n";
 		cout << "Количество проверенных файлов: " << getModerationCount() << "\n";

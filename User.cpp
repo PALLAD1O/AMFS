@@ -192,7 +192,7 @@ bool User::topUpBalance(int funds) {
 	return true;
 }
 bool User::withdrawMoney(int moneyAmount) {
-	if (moneyAmount < 0 || moneyAmount > balance) return false;
+	if (moneyAmount < 0 || moneyAmount > balance) throw InsufficientFundsException("Недостаточно средств на балансе для выполнения операции!");
 	balance -= moneyAmount;
 	return true;
 }
@@ -232,6 +232,7 @@ bool User::userProfile(vector<shared_ptr<User>>& users) {
 	while (true) {
 		system("cls");
 		cout << "\t\t\t\t\tПрофиль пользователя: " << getLogin() << "\n\n";
+		cout << "ID: " << getUserId() << "\n";
 		cout << "Логин: " << getLogin() << "\n";
 		cout << "Пароль: " << getSecurePassword() << "\n";
 		cout << "Баланс: " << getBalance() << "\n";
@@ -407,9 +408,7 @@ void User::delistMediaFile() {
 	return;
 }
 void User::buyMediaFile(vector<shared_ptr<MediaFile>>& catalog, vector<shared_ptr<User>>& users, vector<shared_ptr<Purchase>>& purchases) {
-	int sw, catalogFilesCount = filesTable(catalog);
-	cout << left << "|" << setw(5) << "  0  " << "|" << setw(104) << "Отмена" << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(111) << "+" << "\n" << setfill(' ');
+	int sw, catalogFilesCount = filesTable(catalog, true);
 	cout << "Выберите номер медиафайла: ";
 	while (!(cin >> sw) || sw < 0 || sw > catalogFilesCount || cin.peek() != '\n') {
 		cout << "Ошибка ввода, повторите попытку: ";
@@ -444,9 +443,6 @@ void User::buyMediaFile(vector<shared_ptr<MediaFile>>& catalog, vector<shared_pt
 			catalog.erase(catalog.begin() + (sw - 1));
 		}
 		cout << "Медиафайл успешно приобретён!\n";
-	} else {
-		cout << "На балансе недостаточно средств!\n";
-		cout << "Пополните баланс и повторите попытку!\n";
 	}
 }
 

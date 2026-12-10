@@ -274,7 +274,7 @@ shared_ptr<MediaFile> MediaFileFabric::loadImageFile(vector<shared_ptr<User>>& u
 	if (colorModelInt == 1) colorModelInt = 3;
 	else if (colorModelInt == 2) colorModelInt = 4;
 	fileSize = width * height * colorModelInt;
-	shared_ptr<ImageFile> image = make_shared<ImageFile>(id, title, author, fileSize, uploadDate, ownerId, width, height, colorModel);
+	shared_ptr<ImageFile> image = make_shared<ImageFile>(id, title, author, fileSize, uploadDate, ownerId, false, width, height, colorModel);
 	users[ownerId - 1]->getUploadedFiles_ref().push_back(image);
 	return image;
 }
@@ -292,7 +292,7 @@ shared_ptr<MediaFile> MediaFileFabric::loadAudioFile(vector<shared_ptr<User>>& u
 	ffiles.ignore();
 	getline(ffiles, genre);
 	fileSize = duration * bitrate;
-	shared_ptr<AudioFile> audio = make_shared<AudioFile>(id, title, author, fileSize, uploadDate, ownerId, duration, bitrate, genre);
+	shared_ptr<AudioFile> audio = make_shared<AudioFile>(id, title, author, fileSize, uploadDate, ownerId, false, duration, bitrate, genre);
 	users[ownerId - 1]->getUploadedFiles_ref().push_back(audio);
 	return audio;
 }
@@ -310,7 +310,7 @@ shared_ptr<MediaFile> MediaFileFabric::loadVideoFile(vector<shared_ptr<User>>& u
 	ffiles >> height;
 	ffiles.ignore();
 	fileSize = width * height * duration;
-	shared_ptr<VideoFile> video = make_shared<VideoFile>(id, title, author, fileSize, uploadDate, ownerId, duration, width, height);
+	shared_ptr<VideoFile> video = make_shared<VideoFile>(id, title, author, fileSize, uploadDate, ownerId, false, duration, width, height);
 	users[ownerId - 1]->getUploadedFiles_ref().push_back(video);
 	return video;
 }
