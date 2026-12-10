@@ -1,10 +1,11 @@
 ﻿#pragma once
 enum class LicenseType {
+    NULLTYPE,
     STOCK,
-    EXCLUSIVE,
-    NULLTYPE
+    EXCLUSIVE
 };
 enum class ModerationStatus {
+    NULLSTATUS,
     PENDING,
     APPROVED,
     REJECTED

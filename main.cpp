@@ -223,8 +223,6 @@ int main() {
 	filesystem::path fusersname = "C:\\AMFS\\users.dat";
 	filesystem::path ffilesname = "C:\\AMFS\\files.dat";
 	filesystem::path fpurchasesname = "C:\\AMFS\\purchases.dat";
-	filesystem::path funcheckedname = "C:\\AMFS\\unchecked.dat";
-	filesystem::path fcatalogname = "C:\\AMFS\\catalog.dat";
 	/* Создание папки с системными файлами и файлов */
 	if (!(filesystem::exists(directory))) {
 		filesystem::create_directory(directory);
@@ -271,30 +269,29 @@ int main() {
 		fpurchases.open(fpurchasesname, ios::out);
 		fpurchases.close();
 	}
-	if (!(filesystem::exists(funcheckedname))) {
-		ofstream funchecked;
-		funchecked.open(ffilesname, ios::out);
-		funchecked.close();
-	}
-	if (!(filesystem::exists(fcatalogname))) {
-		ofstream fcatalog;
-		fcatalog.open(ffilesname, ios::out);
-		fcatalog.close();
-	}
 	/* Все контейнеры */
 	vector<shared_ptr<User>> allUsers;
 	vector<shared_ptr<Admin>> allAdmins;
 	vector<shared_ptr<MediaFile>> allFiles;
-	vector<shared_ptr<Purchase>> allPurchases; /* Загрузить из файла */
+	vector<shared_ptr<Purchase>> allPurchases;
 	queue<shared_ptr<MediaFile>> allUncheckedFiles;
 	vector<shared_ptr<MediaFile>> catalog;
 	/* Загрузка данных из файла */
 	Admin::loadAdminsFromFile(allAdmins, fadminsname);
 	User::loadUsersFromFile(allUsers, fusersname);
 	MediaFileFabric::loadMediaFilesFromFile(allUsers, allFiles, ffilesname);
+	for (const shared_ptr<MediaFile>& file : allFiles) {
+		if (file->getLicenseType() != LicenseType::NULLTYPE) {
+			if (file->getIsAvailableForSale()) {
+				if (file->getModerationStatus() == ModerationStatus::PENDING) {
+					allUncheckedFiles.push(file);
+				} else if (file->getModerationStatus() == ModerationStatus::APPROVED) {
+					catalog.push_back(file);
+				}
+			}
+		}
+	}
 	Purchase::loadPurchasesFromFile(allPurchases, allUsers, allFiles, fpurchasesname);
-	MediaFileFabric::loadMediaFilesFromFile(allUncheckedFiles, funcheckedname);
-	MediaFileFabric::loadMediaFilesFromFile(catalog, fcatalogname);
 	/* Остальной код */
 	do {
 		system("cls");
@@ -387,8 +384,6 @@ int main() {
 			User::saveUsersToFile(allUsers, fusersname);
 			MediaFileFabric::saveMediaFilesToFile(allFiles, ffilesname);
 			Purchase::savePurchasesToFile(allPurchases, fpurchasesname);
-			MediaFileFabric::saveMediaFilesToFile(allUncheckedFiles, funcheckedname);
-			MediaFileFabric::saveMediaFilesToFile(catalog, fcatalogname);
 			cout << "Программа завершена!\n";
 			return 0;
 		}

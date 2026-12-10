@@ -231,7 +231,7 @@ bool Admin::adminProfile(vector<shared_ptr<Admin>>& admins, const filesystem::pa
 	}
 }
 
-int Admin::allUsersList(const vector<shared_ptr<User>>& users) {
+int Admin::allUsersList(const vector<shared_ptr<User>>& users, bool canel = false) {
 	cout << setfill('-') << "+" << setw(93) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(92) << /* 38 пробелов */ "                                      Все пользователи" << "|" << "\n" << right;
 	cout << setfill('-') << "+" << setw(5) << "+" << setw(49) << "+" << setw(13) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
@@ -242,9 +242,13 @@ int Admin::allUsersList(const vector<shared_ptr<User>>& users) {
 		cout << left << "|" << setw(92) << "\tНет ни одного пользовательского аккаунта" << "|" << "\n" << right;
 		cout << setfill('-') << "+" << setw(93) << "+" << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(5) << "+" << setw(49) << "+" << setw(13) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	if (canel) {
+		cout << left << "|" << setw(5) << /* по 2 пробела */ "  0  " << "|" << setw(86) << "Отмена" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(93) << "+" << "\n" << setfill(' ');
+	}
 	return users.size();
 }
-int Admin::blockedUsersList(const vector<shared_ptr<User>>& users) {
+int Admin::blockedUsersList(const vector<shared_ptr<User>>& users, bool canel = false) {
 	int k = 0;
 	cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(85) << /* 28 пробелов */ "                            Заблокированные пользователи" << "|" << "\n" << right;
@@ -256,9 +260,13 @@ int Admin::blockedUsersList(const vector<shared_ptr<User>>& users) {
 		cout << left << "|" << setw(85) << "\tНет заблокированных пользователей" << "|" << "\n" << right;
 		cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	if (canel) {
+		cout << left << "|" << setw(5) << /* по 2 пробела */ "  0  " << "|" << setw(79) << "Отмена" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
+	}
 	return k;
 }
-int Admin::activeUsersList(const vector<shared_ptr<User>>& users) {
+int Admin::activeUsersList(const vector<shared_ptr<User>>& users, bool canel = false) {
 	int k = 0;
 	cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(85) << /* 32 пробела */ "                                Активные пользователи" << "|" << "\n" << right;
@@ -270,14 +278,16 @@ int Admin::activeUsersList(const vector<shared_ptr<User>>& users) {
 		cout << left << "|" << setw(85) << "\tНет активных пользователей" << "|" << "\n" << right;
 		cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(49) << "+" << setw(10) << "+" << setw(8) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	if (canel) {
+		cout << left << "|" << setw(5) << /* по 2 пробела */ "  0  " << "|" << setw(79) << "Отмена" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
+	}
 	return k;
 }
 void Admin::blockUser(vector<shared_ptr<User>>& users, const filesystem::path fkeyname) {
 	int sw, k = 0;
 	ifstream fkey;
-	int activeUsersCount = Admin::activeUsersList(users);
-	cout << left << "|" << setw(5) << /* по 2 пробела */ "  0  " << "|" << setw(79) << "Отмена" << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
+	int activeUsersCount = Admin::activeUsersList(users, true);
 	cout << "Выберите номер пользователя: ";
 	while (!(cin >> sw) || sw < 0 || sw > activeUsersCount || cin.peek() != '\n') {
 		cout << "Ошибка ввода, повторите попытку: ";
@@ -316,9 +326,7 @@ void Admin::blockUser(vector<shared_ptr<User>>& users, const filesystem::path fk
 void Admin::unblockUser(vector<shared_ptr<User>>& users, const filesystem::path fkeyname) {
 	int sw, k = 0;
 	ifstream fkey;
-	int blockedUsersCount = Admin::blockedUsersList(users);
-	cout << left << "|" << setw(5) << /* по 2 пробела */ "  0  " << "|" << setw(79) << "Отмена" << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(86) << "+" << "\n" << setfill(' ');
+	int blockedUsersCount = Admin::blockedUsersList(users, true);
 	cout << "Выберите номер пользователя: ";
 	while (!(cin >> sw) || sw < 0 || sw > blockedUsersCount || cin.peek() != '\n') {
 		cout << "Ошибка ввода, повторите попытку: ";
@@ -390,7 +398,7 @@ void Admin::userManagement(vector<shared_ptr<User>>& users, const filesystem::pa
 	}
 }
 
-int Admin::uncheckedFilesTable(queue<shared_ptr<MediaFile>> uncheckedFiles) {
+int Admin::uncheckedFilesTable(queue<shared_ptr<MediaFile>> uncheckedFiles, bool canel = false) {
 	int k = 0, uncheckedFilesCount = uncheckedFiles.size();
 	cout << setfill('-') << "+" << setw(104) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(103) << /* 33 пробела */ "                                 Не проверенные медиафайлы" << "|" << "\n" << right;
@@ -406,6 +414,10 @@ int Admin::uncheckedFilesTable(queue<shared_ptr<MediaFile>> uncheckedFiles) {
 			uncheckedFiles.pop();
 		}
 		cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(14) << "+" << setw(13) << "+" << "\n" << setfill(' ');
+	}
+	if (canel) {
+		cout << left << "|" << setw(5) << /* по 2 пробела */ "  0  " << "|" << setw(96) << "Отмена" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(104) << "+" << "\n" << setfill(' ');
 	}
 	return uncheckedFilesCount;
 }

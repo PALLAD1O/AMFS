@@ -1,9 +1,11 @@
 ﻿#include <iostream>
 #include "StockVideo.h"
 using namespace std;
-StockVideo::StockVideo(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Width, int Height, int DownloadCount, bool IsRoyaltyFree) : VideoFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Duration, Width, Height), status(Status), price(Price), downloadCount(DownloadCount), isRoyaltyFree(IsRoyaltyFree) {}
+StockVideo::StockVideo(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, bool IsAvailableForSale, int Duration, int Width, int Height, int DownloadCount, bool IsRoyaltyFree) : VideoFile(Id, Title, Author, FileSize, UploadDate, OwnerId, IsAvailableForSale, Duration, Width, Height), status(Status), price(Price), downloadCount(DownloadCount), isRoyaltyFree(IsRoyaltyFree) {}
 StockVideo::StockVideo(string Title, string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height, bool IsRoyaltyFree) : VideoFile(Title, Author, FileSize, OwnerId, Duration, Width, Height), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {}
-StockVideo::StockVideo(const VideoFile& baseFile, int Price, bool IsRoyaltyFree) : VideoFile(baseFile), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {}
+StockVideo::StockVideo(const VideoFile& baseFile, int Price, bool IsRoyaltyFree) : VideoFile(baseFile), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {
+	IsAvailableForSale = true;
+}
 StockVideo::StockVideo(const StockVideo& other) : VideoFile(other), status(other.status), price(other.price), downloadCount(other.downloadCount), isRoyaltyFree(other.isRoyaltyFree) {}
 StockVideo::~StockVideo() {}
 
@@ -44,6 +46,7 @@ void StockVideo::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << author << "\t";
 	ffiles << uploadDate << "\t";
 	ffiles << ownerId << "\t";
+	ffiles << IsAvailableForSale << "\t";
 	ffiles << duration << "\t";
 	ffiles << width << "\t";
 	ffiles << height << "\t";

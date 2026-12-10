@@ -8,7 +8,7 @@ protected:
 	int height;
 	ColorModel colorModel;
 public:
-	ImageFile(int Id, std::string Title, std::string Author, int FileSize, std::string UploadDate, int OwnerId, int Width, int Height, ColorModel ColorModel);
+	ImageFile(int Id, std::string Title, std::string Author, int FileSize, std::string UploadDate, int OwnerId, bool IsAvailableForSale, int Width, int Height, ColorModel ColorModel);
 	ImageFile(std::string Title, std::string Author, int FileSize, int OwnerId, int Width, int Height, ColorModel ColorModel);
 	ImageFile(const ImageFile& other);
 	~ImageFile();

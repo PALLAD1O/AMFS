@@ -6,13 +6,13 @@ class StockImage : public ImageFile {
 	int downloadCount;
 	bool isRoyaltyFree;
 public:
-	StockImage(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Width, int Height, ColorModel ColorModel, int DownloadCount, bool IsRoyaltyFree);
+	StockImage(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, bool IsAvailableForSale, int Width, int Height, ColorModel ColorModel, int DownloadCount, bool IsRoyaltyFree);
 	StockImage(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Width, int Height, ColorModel ColorModel, bool IsRoyaltyFree);
 	StockImage(const ImageFile& baseFile, int Price, bool IsRoyaltyFree);
 	StockImage(const StockImage& other);
 	~StockImage();
 
-	ModerationStatus getModerationStatus() const;
+	ModerationStatus getModerationStatus() const override;
 	float getPrice() const override;
 	int getDownloadCount() const;
 	bool getIsRoyaltyFree() const;

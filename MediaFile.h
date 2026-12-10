@@ -13,9 +13,10 @@ protected:
 	std::string author;
 	std::string uploadDate;
 	int ownerId;
+	bool IsAvailableForSale;
 public:
 	MediaFile();
-	MediaFile(int Id, std::string Title, std::string Author, std::string UploadDate, int OwnerId);
+	MediaFile(int Id, std::string Title, std::string Author, std::string UploadDate, int OwnerId, bool IsAvailableForSale);
 	MediaFile(std::string Title, std::string Author, int OwnerId);
 	MediaFile(const MediaFile& other);
 	virtual ~MediaFile();
@@ -26,10 +27,12 @@ public:
 	std::string getAuthor() const;
 	std::string getUploadDate() const;
 	int getOwnerId() const;
+	bool getIsAvailableForSale() const;
 	virtual float getPrice() const = 0;
 	virtual float getFileSize() const = 0;
 	virtual MediaType getMediaType() const = 0;
 	virtual LicenseType getLicenseType() const = 0;
+	virtual ModerationStatus getModerationStatus() const;
 	virtual int getSoldMediaFileCount() const;
 
 	void setMediaFileCount(int MediaFileCount);
@@ -37,6 +40,7 @@ public:
 	void setAuthor(std::string Author);
 	void setUploadDate(std::string UploadDate);
 	void setOwnerId(int OwnerId);
+	void setIsAvailableForSale(bool IsAvailableForSale);
 	virtual void setModerationStatus(ModerationStatus status) = 0;
 
 	virtual void buyMediaFile(int BuyerId) = 0;

@@ -1,9 +1,11 @@
 ﻿#include <iostream>
 #include "ExclusiveVideo.h"
 using namespace std;
-ExclusiveVideo::ExclusiveVideo(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Width, int Height, int BuyerId) : VideoFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Duration, Width, Height), status(Status), price(Price), buyerId(BuyerId) {}
+ExclusiveVideo::ExclusiveVideo(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, bool IsAvailableForSale, int Duration, int Width, int Height, int BuyerId) : VideoFile(Id, Title, Author, FileSize, UploadDate, OwnerId, IsAvailableForSale, Duration, Width, Height), status(Status), price(Price), buyerId(BuyerId) {}
 ExclusiveVideo::ExclusiveVideo(string Title, string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height) : VideoFile(Title, Author, FileSize, OwnerId, Duration, Width, Height), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
-ExclusiveVideo::ExclusiveVideo(const VideoFile& baseFile, int Price) : VideoFile(baseFile), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
+ExclusiveVideo::ExclusiveVideo(const VideoFile& baseFile, int Price) : VideoFile(baseFile), status(ModerationStatus::PENDING), price(Price), buyerId(0) {
+	IsAvailableForSale = true;
+}
 ExclusiveVideo::ExclusiveVideo(const ExclusiveVideo& other) : VideoFile(other), status(other.status), price(other.price), buyerId(other.buyerId) {}
 ExclusiveVideo::~ExclusiveVideo() {}
 
@@ -22,6 +24,7 @@ void ExclusiveVideo::setBuyerId(int BuyerId) { buyerId = BuyerId; }
 
 void ExclusiveVideo::buyMediaFile(int BuyerId) {
 	setBuyerId(BuyerId);
+	IsAvailableForSale = false;
 }
 
 void ExclusiveVideo::informationToCheck() const {
@@ -45,6 +48,7 @@ void ExclusiveVideo::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << author << "\t";
 	ffiles << uploadDate << "\t";
 	ffiles << ownerId << "\t";
+	ffiles << IsAvailableForSale << "\t";
 	ffiles << duration << "\t";
 	ffiles << width << "\t";
 	ffiles << height << "\t";

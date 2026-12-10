@@ -38,14 +38,14 @@ public:
 	bool deleteAdmin(std::vector<std::shared_ptr<Admin>>& admins, const std::filesystem::path fkeyname);
 	bool adminProfile(std::vector<std::shared_ptr<Admin>>& admins, const std::filesystem::path fkeyname);
 
-	static int allUsersList(const std::vector<std::shared_ptr<User>>& users);
-	static int blockedUsersList(const std::vector<std::shared_ptr<User>>& users);
-	static int activeUsersList(const std::vector<std::shared_ptr<User>>& users);
+	static int allUsersList(const std::vector<std::shared_ptr<User>>& users, bool canel = false);
+	static int blockedUsersList(const std::vector<std::shared_ptr<User>>& users, bool canel = false);
+	static int activeUsersList(const std::vector<std::shared_ptr<User>>& users, bool canel = false);
 	static void blockUser(std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fkeyname);
 	static void unblockUser(std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fkeyname);
 	static void userManagement(std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fkeyname);
 
-	static int uncheckedFilesTable(std::queue<std::shared_ptr<MediaFile>> uncheckedFiles);
+	static int uncheckedFilesTable(std::queue<std::shared_ptr<MediaFile>> uncheckedFiles, bool canel = false);
 	void checkFiles(std::queue<std::shared_ptr<MediaFile>>& uncheckedFiles, std::vector<std::shared_ptr<MediaFile>>& catalog);
 
 	static void saveAdminsToFile(const std::vector<std::shared_ptr<Admin>>& admins, const std::filesystem::path fadminsname);

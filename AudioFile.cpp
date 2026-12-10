@@ -2,7 +2,7 @@
 #include "User.h"
 #include "AudioFile.h"
 using namespace std;
-AudioFile::AudioFile(int Id, string Title, string Author, int FileSize, string UploadDate, int OwnerId, int Duration, int Bitrate, string Genre) : MediaFile(Id, Title, Author, UploadDate, OwnerId), fileSize(FileSize), duration(Duration), bitrate(Bitrate), genre(Genre) {}
+AudioFile::AudioFile(int Id, string Title, string Author, int FileSize, string UploadDate, int OwnerId, bool IsAvailableForSale, int Duration, int Bitrate, string Genre) : MediaFile(Id, Title, Author, UploadDate, OwnerId, IsAvailableForSale), fileSize(FileSize), duration(Duration), bitrate(Bitrate), genre(Genre) {}
 AudioFile::AudioFile(string Title, string Author, int FileSize, int OwnerId, int Duration, int Bitrate, string Genre) : MediaFile(Title, Author, OwnerId), fileSize(FileSize), duration(Duration), bitrate(Bitrate), genre(Genre) {}
 AudioFile::AudioFile(const AudioFile& other) : MediaFile(other), fileSize(other.fileSize), duration(other.duration), bitrate(other.bitrate), genre(other.genre) {}
 AudioFile::~AudioFile() {}

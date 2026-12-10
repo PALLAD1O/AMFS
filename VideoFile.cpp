@@ -2,7 +2,7 @@
 #include "User.h"
 #include "VideoFile.h"
 using namespace std;
-VideoFile::VideoFile(int Id, string Title, string Author, int FileSize, string UploadDate, int OwnerId, int Duration, int Width, int Height) : MediaFile(Id, Title, Author, UploadDate, OwnerId), fileSize(FileSize), duration(Duration), width(Width), height(Height) {}
+VideoFile::VideoFile(int Id, string Title, string Author, int FileSize, string UploadDate, int OwnerId, bool IsAvailableForSale, int Duration, int Width, int Height) : MediaFile(Id, Title, Author, UploadDate, OwnerId, IsAvailableForSale), fileSize(FileSize), duration(Duration), width(Width), height(Height) {}
 VideoFile::VideoFile(string Title, string Author, int FileSize, int OwnerId, int Duration, int Width, int Height) : MediaFile(Title, Author, OwnerId), fileSize(FileSize), duration(Duration), width(Width), height(Height) {}
 VideoFile::VideoFile(const VideoFile& other) : MediaFile(other), fileSize(other.fileSize), duration(other.duration), width(other.width), height(other.height) {}
 VideoFile::~VideoFile() {}

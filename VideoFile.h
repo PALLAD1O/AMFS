@@ -8,7 +8,7 @@ protected:
 	int width;
 	int height;
 public:
-	VideoFile(int Id, std::string Title, std::string Author, int FileSize, std::string UploadDate, int OwnerId, int Duration, int Width, int Height);
+	VideoFile(int Id, std::string Title, std::string Author, int FileSize, std::string UploadDate, int OwnerId, bool IsAvailableForSale, int Duration, int Width, int Height);
 	VideoFile(std::string Title, std::string Author, int FileSize, int OwnerId, int Duration, int Width, int Height);
 	VideoFile(const VideoFile& other);
 	~VideoFile();

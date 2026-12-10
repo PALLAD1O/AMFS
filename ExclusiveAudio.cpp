@@ -1,9 +1,11 @@
 ﻿#include <iostream>
 #include "ExclusiveAudio.h"
 using namespace std;
-ExclusiveAudio::ExclusiveAudio(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Bitrate, string Genre, int BuyerId) : AudioFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Duration, Bitrate, Genre), status(Status), price(Price), buyerId(BuyerId) {}
+ExclusiveAudio::ExclusiveAudio(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, bool IsAvailableForSale, int Duration, int Bitrate, string Genre, int BuyerId) : AudioFile(Id, Title, Author, FileSize, UploadDate, OwnerId, IsAvailableForSale, Duration, Bitrate, Genre), status(Status), price(Price), buyerId(BuyerId) {}
 ExclusiveAudio::ExclusiveAudio(string Title, string Author, int Price, int FileSize, int OwnerId, int Duration, int Bitrate, string Genre) : AudioFile(Title, Author, FileSize, OwnerId, Duration, Bitrate, Genre), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
-ExclusiveAudio::ExclusiveAudio(const AudioFile& baseFile, int Price) : AudioFile(baseFile), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
+ExclusiveAudio::ExclusiveAudio(const AudioFile& baseFile, int Price) : AudioFile(baseFile), status(ModerationStatus::PENDING), price(Price), buyerId(0) {
+	IsAvailableForSale = true;
+}
 ExclusiveAudio::ExclusiveAudio(const ExclusiveAudio& other) : AudioFile(other), status(other.status), price(other.price), buyerId(other.buyerId) {}
 ExclusiveAudio::~ExclusiveAudio() {}
 
@@ -22,6 +24,7 @@ void ExclusiveAudio::setBuyerId(int BuyerId) { buyerId = BuyerId; }
 
 void ExclusiveAudio::buyMediaFile(int BuyerId) {
 	setBuyerId(BuyerId);
+	IsAvailableForSale = false;
 }
 
 void ExclusiveAudio::informationToCheck() const {
@@ -45,6 +48,7 @@ void ExclusiveAudio::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << author << "\t";
 	ffiles << uploadDate << "\t";
 	ffiles << ownerId << "\t";
+	ffiles << IsAvailableForSale << "\t";
 	ffiles << duration << "\t";
 	ffiles << bitrate << "\t";
 	ffiles << genre << "\t";

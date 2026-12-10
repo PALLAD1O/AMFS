@@ -3,7 +3,6 @@
 #include <filesystem>
 #include <vector>
 #include <memory>
-#include <queue>
 #include "MediaFile.h"
 #include "StockImage.h"
 #include "StockAudio.h"
@@ -25,31 +24,19 @@ class MediaFileFabric {
 	static std::shared_ptr<MediaFile> convertVideoToExclusive(const std::shared_ptr<VideoFile>& video);
 
 	static std::shared_ptr<MediaFile> loadImageFile(std::vector<std::shared_ptr<User>>& users, std::ifstream& ffiles);
-	static std::shared_ptr<MediaFile> loadImageFile(std::ifstream& ffiles);
 	static std::shared_ptr<MediaFile> loadAudioFile(std::vector<std::shared_ptr<User>>& users, std::ifstream& ffiles);
-	static std::shared_ptr<MediaFile> loadAudioFile(std::ifstream& ffiles);
 	static std::shared_ptr<MediaFile> loadVideoFile(std::vector<std::shared_ptr<User>>& users, std::ifstream& ffiles);
-	static std::shared_ptr<MediaFile> loadVideoFile(std::ifstream& ffiles);
 	static std::shared_ptr<MediaFile> loadStockImage(std::vector<std::shared_ptr<User>>& users, std::ifstream& ffiles);
-	static std::shared_ptr<MediaFile> loadStockImage(std::ifstream& ffiles);
 	static std::shared_ptr<MediaFile> loadExclusiveImage(std::vector<std::shared_ptr<User>>& users, std::ifstream& ffiles);
-	static std::shared_ptr<MediaFile> loadExclusiveImage(std::ifstream& ffiles);
 	static std::shared_ptr<MediaFile> loadStockAudio(std::vector<std::shared_ptr<User>>& users, std::ifstream& ffiles);
-	static std::shared_ptr<MediaFile> loadStockAudio(std::ifstream& ffiles);
 	static std::shared_ptr<MediaFile> loadExclusiveAudio(std::vector<std::shared_ptr<User>>& users, std::ifstream& ffiles);
-	static std::shared_ptr<MediaFile> loadExclusiveAudio(std::ifstream& ffiles);
 	static std::shared_ptr<MediaFile> loadStockVideo(std::vector<std::shared_ptr<User>>& users, std::ifstream& ffiles);
-	static std::shared_ptr<MediaFile> loadStockVideo(std::ifstream& ffiles);
 	static std::shared_ptr<MediaFile> loadExclusiveVideo(std::vector<std::shared_ptr<User>>& users, std::ifstream& ffiles);
-	static std::shared_ptr<MediaFile> loadExclusiveVideo(std::ifstream& ffiles);
 public:
 	static std::shared_ptr<MediaFile> makeMediaFile(const std::shared_ptr<User>& user);
 
 	static std::shared_ptr<MediaFile> convertToSale(std::shared_ptr<MediaFile> file);
 
 	static void saveMediaFilesToFile(const std::vector<std::shared_ptr<MediaFile>>& files, const std::filesystem::path& ffilesname);
-	static void saveMediaFilesToFile(std::queue<std::shared_ptr<MediaFile>> files, const std::filesystem::path& funcheckedname);
 	static void loadMediaFilesFromFile(std::vector<std::shared_ptr<User>>& users, std::vector<std::shared_ptr<MediaFile>>& files, const std::filesystem::path& ffilesname);
-	static void loadMediaFilesFromFile(std::vector<std::shared_ptr<MediaFile>>& files, const std::filesystem::path& ffilesname);
-	static void loadMediaFilesFromFile(std::queue<std::shared_ptr<MediaFile>>& files, const std::filesystem::path& funcheckedname);
 };

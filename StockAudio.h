@@ -6,13 +6,13 @@ class StockAudio : public AudioFile {
 	int downloadCount;
 	bool isRoyaltyFree;
 public:
-	StockAudio(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Bitrate, std::string Genre, int DownloadCount, bool IsRoyaltyFree);
+	StockAudio(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, bool IsAvailableForSale, int Duration, int Bitrate, std::string Genre, int DownloadCount, bool IsRoyaltyFree);
 	StockAudio(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Duration, int Bitrate, std::string Genre, bool IsRoyaltyFree);
 	StockAudio(const AudioFile& baseFile, int Price, bool IsRoyaltyFree);
 	StockAudio(const StockAudio& other);
 	~StockAudio();
 
-	ModerationStatus getModerationStatus() const;
+	ModerationStatus getModerationStatus() const override;
 	float getPrice() const override;
 	int getDownloadCount() const;
 	bool getIsRoyaltyFree() const;

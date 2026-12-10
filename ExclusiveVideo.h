@@ -5,13 +5,13 @@ class ExclusiveVideo : public VideoFile {
 	int price;
 	int buyerId;
 public:
-	ExclusiveVideo(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Width, int Height, int BuyerId);
+	ExclusiveVideo(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, bool IsAvailableForSale, int Duration, int Width, int Height, int BuyerId);
 	ExclusiveVideo(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Duration, int Width, int Height);
 	ExclusiveVideo(const VideoFile& baseFile, int Price);
 	ExclusiveVideo(const ExclusiveVideo& other);
 	~ExclusiveVideo();
 
-	ModerationStatus getModerationStatus() const;
+	ModerationStatus getModerationStatus() const override;
 	float getPrice() const override;
 	int getBuyerId() const;
 	LicenseType getLicenseType() const override;

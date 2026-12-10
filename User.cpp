@@ -286,7 +286,7 @@ bool User::userProfile(vector<shared_ptr<User>>& users) {
 	}
 }
 
-int User::viewUploadedFiles() const {
+int User::viewUploadedFiles(bool canel = false) const {
 	int k = 0;
 	cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(66) << /* 43 пробела */ "                                           Все файлы пользователя " << setw(66) << login << "|" << "\n" << right;
@@ -295,13 +295,9 @@ int User::viewUploadedFiles() const {
 	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	for (shared_ptr<MediaFile> uploadedFile : uploadedFiles) {
 		cout << left << "|" << setw(5) << ++k << "|" << setw(4) << uploadedFile->getId() << "|" << setw(32) << uploadedFile->getTitle() << "|" << setw(32) << uploadedFile->getAuthor() << "|" << setw(10) << uploadedFile->getFileSize() << "|" << setw(12) << uploadedFile->getUploadDate() << "|";
-		if (uploadedFile->getLicenseType() == LicenseType::STOCK) {
-			cout << setw(12) << "    Сток    " << "|";
-		} else if (uploadedFile->getLicenseType() == LicenseType::EXCLUSIVE) {
-			cout << setw(12) << " Эксклюзив  " << "|";
-		} else {
-			cout << setw(12) << "Не продаётся" << "|";
-		}
+		if (!uploadedFile->getIsAvailableForSale()) cout << setw(12) << "Не продаётся" << "|";
+		else if (uploadedFile->getLicenseType() == LicenseType::STOCK) cout << setw(12) << "    Сток    " << "|";
+		else if (uploadedFile->getLicenseType() == LicenseType::EXCLUSIVE) cout << setw(12) << " Эксклюзив  " << "|";
 		if (uploadedFile->getPrice() == -1) cout << setw(10) << /* 4 пробела */ "    -" << "|";
 		else cout << setw(10) << uploadedFile->getPrice() << "|";
 		cout << setw(7) << uploadedFile->getSoldMediaFileCount() << "|" << "\n" << right;
@@ -310,9 +306,13 @@ int User::viewUploadedFiles() const {
 		cout << left << "|" << setw(132) << "\tНет ни одного загруженного файла" << "|" << "\n" << right;
 		cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	if (canel) {
+		cout << left << "|" << setw(5) << "  0  " << "|" << setw(104) << "Отмена" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(111) << "+" << "\n" << setfill(' ');
+	}
 	return k;
 }
-int User::filesTable(vector<shared_ptr<MediaFile>>& files) const {
+int User::filesTable(vector<shared_ptr<MediaFile>>& files, bool canel = false) const {
 	int k = 0;
 	cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
 	cout << left << "|" << setw(132) << /* 58 пробелов */ "                                                          Файлы в каталоге" << "|" << "\n" << right;
@@ -321,13 +321,9 @@ int User::filesTable(vector<shared_ptr<MediaFile>>& files) const {
 	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	for (shared_ptr<MediaFile> file : files) {
 		cout << left << "|" << setw(5) << ++k << "|" << setw(4) << file->getId() << "|" << setw(32) << file->getTitle() << "|" << setw(32) << file->getAuthor() << "|" << setw(10) << file->getFileSize() << "|" << setw(12) << file->getUploadDate() << "|";
-		if (file->getLicenseType() == LicenseType::STOCK) {
-			cout << setw(12) << "    Сток    " << "|";
-		} else if (file->getLicenseType() == LicenseType::EXCLUSIVE) {
-			cout << setw(12) << " Эксклюзив  " << "|";
-		} else {
-			cout << setw(12) << "Не продаётся" << "|";
-		}
+		if (!file->getIsAvailableForSale()) cout << setw(12) << "Не продаётся" << "|";
+		else if (file->getLicenseType() == LicenseType::STOCK) cout << setw(12) << "    Сток    " << "|";
+		else if (file->getLicenseType() == LicenseType::EXCLUSIVE) cout << setw(12) << " Эксклюзив  " << "|";
 		if (file->getPrice() == -1) cout << setw(10) << /* 4 пробела */ "    -" << "|";
 		else cout << setw(10) << file->getPrice() << "|";
 		cout << setw(7) << file->getSoldMediaFileCount() << "|" << "\n" << right;
@@ -336,12 +332,14 @@ int User::filesTable(vector<shared_ptr<MediaFile>>& files) const {
 		cout << left << "|" << setw(132) << "\tКаталог пуст" << "|" << "\n" << right;
 		cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
 	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	if (canel) {
+		cout << left << "|" << setw(5) << "  0  " << "|" << setw(126) << "Отмена" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
+	}
 	return k;
 }
 shared_ptr<MediaFile> User::saleMediaFile() {
-	int sw, uploadedFilesCount = viewUploadedFiles();
-	cout << left << "|" << setw(5) << "  0  " << "|" << setw(104) << "Отмена" << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(111) << "+" << "\n" << setfill(' ');
+	int sw, uploadedFilesCount = viewUploadedFiles(true);
 	cout << "Выберите номер медиафайла: ";
 	while (!(cin >> sw) || sw < 0 || sw > uploadedFilesCount || cin.peek() != '\n') {
 		cout << "Ошибка ввода, повторите попытку: ";
@@ -352,12 +350,44 @@ shared_ptr<MediaFile> User::saleMediaFile() {
 		cout << "Вы отменили выбор!\n";
 		return nullptr;
 	}
-	if (uploadedFiles[sw - 1]->getLicenseType() != LicenseType::NULLTYPE) {
+	if (uploadedFiles[sw - 1]->getIsAvailableForSale()) {
 		cout << "Этот файл уже выставлен на продажу!\n";
 		return nullptr;
 	}
-	uploadedFiles[sw - 1] = MediaFileFabric::convertToSale(uploadedFiles[sw-1]);
+	if (uploadedFiles[sw - 1]->getLicenseType() == LicenseType::NULLTYPE) uploadedFiles[sw - 1] = MediaFileFabric::convertToSale(uploadedFiles[sw - 1]);
+	else if (uploadedFiles[sw - 1]->getLicenseType() == LicenseType::EXCLUSIVE && uploadedFiles[sw - 1]->getSoldMediaFileCount() == 1) {
+		cout << "Этот медиафайл больше нельзя продавать!\n";
+		return nullptr;
+	}
 	return uploadedFiles[sw - 1];
+}
+void User::delistMediaFile() {
+	vector<shared_ptr<MediaFile>> listedFiles;
+	for (const shared_ptr<MediaFile>& file : uploadedFiles) {
+		if (file->getOwnerId() == userId && file->getIsAvailableForSale()) {
+			listedFiles.push_back(file);
+		}
+	}
+	system("cls");
+	int sw, listedFilesCount = filesTable(listedFiles, true);
+	cout << "Какой медиафайл снять: ";
+	while (!(cin >> sw) || sw < 0 || sw > listedFiles.size() || cin.peek() != '\n') {
+		cout << "Ошибка ввода, повторите попытку: ";
+		cin.clear();
+		cin.ignore(1000, '\n');
+	}
+	cin.ignore();
+	if (sw == 0) {
+		cout << "Вы отменили выбор!\n";
+		wait();
+		return;
+	}
+	shared_ptr<MediaFile> selectedFile = listedFiles[sw - 1];
+	selectedFile->setIsAvailableForSale(false);
+	cout << "Файл '" << selectedFile->getTitle() << "' успешно снят с продажи.\n";
+	cout << "Он остался в вашем профиле, но больше не отображается в общем каталоге.\n";
+	wait();
+	return;
 }
 void User::buyMediaFile(vector<shared_ptr<MediaFile>>& catalog, vector<shared_ptr<User>>& users, vector<shared_ptr<Purchase>>& purchases) {
 	int sw, catalogFilesCount = filesTable(catalog);

@@ -54,9 +54,10 @@ public:
 	bool deleteUser();
 	bool userProfile(std::vector<std::shared_ptr<User>>& users);
 
-	int viewUploadedFiles() const;
-	int filesTable(std::vector<std::shared_ptr<MediaFile>>& files) const;
+	int viewUploadedFiles(bool canel = false) const;
+	int filesTable(std::vector<std::shared_ptr<MediaFile>>& files, bool canel = false) const;
 	std::shared_ptr<MediaFile> saleMediaFile();
+	void delistMediaFile();
 	void buyMediaFile(std::vector<std::shared_ptr<MediaFile>>& catalog, std::vector<std::shared_ptr<User>>& users, std::vector<std::shared_ptr<Purchase>>& purchases);
 
 	static void saveUsersToFile(const std::vector<std::shared_ptr<User>>& users, const std::filesystem::path fusersname);

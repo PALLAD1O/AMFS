@@ -5,13 +5,13 @@ class ExclusiveAudio : public AudioFile {
 	int price;
 	int buyerId;
 public:
-	ExclusiveAudio(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Duration, int Bitrate, std::string Genre, int BuyerId);
+	ExclusiveAudio(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, bool IsAvailableForSale, int Duration, int Bitrate, std::string Genre, int BuyerId);
 	ExclusiveAudio(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Duration, int Bitrate, std::string Genre);
 	ExclusiveAudio(const AudioFile& baseFile, int Price);
 	ExclusiveAudio(const ExclusiveAudio& other);
 	~ExclusiveAudio();
 
-	ModerationStatus getModerationStatus() const;
+	ModerationStatus getModerationStatus() const override;
 	float getPrice() const override;
 	int getBuyerId() const;
 	LicenseType getLicenseType() const override;

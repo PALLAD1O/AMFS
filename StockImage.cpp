@@ -1,9 +1,11 @@
 ﻿#include <iostream>
 #include "StockImage.h"
 using namespace std;
-StockImage::StockImage(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, int Width, int Height, ColorModel ColorModel, int DownloadCount, bool IsRoyaltyFree) : ImageFile(Id, Title, Author, FileSize, UploadDate, OwnerId, Width, Height, ColorModel), status(Status), price(Price), downloadCount(DownloadCount), isRoyaltyFree(IsRoyaltyFree) {}
+StockImage::StockImage(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, bool IsAvailableForSale, int Width, int Height, ColorModel ColorModel, int DownloadCount, bool IsRoyaltyFree) : ImageFile(Id, Title, Author, FileSize, UploadDate, OwnerId, IsAvailableForSale, Width, Height, ColorModel), status(Status), price(Price), downloadCount(DownloadCount), isRoyaltyFree(IsRoyaltyFree) {}
 StockImage::StockImage(string Title, string Author, int Price, int FileSize, int OwnerId, int Width, int Height, ColorModel ColorModel, bool IsRoyaltyFree) : ImageFile(Title, Author, FileSize, OwnerId, Width, Height, ColorModel), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {}
-StockImage::StockImage(const ImageFile& baseFile, int Price, bool IsRoyaltyFree) : ImageFile(baseFile), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {}
+StockImage::StockImage(const ImageFile& baseFile, int Price, bool IsRoyaltyFree) : ImageFile(baseFile), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {
+	IsAvailableForSale = true;
+}
 StockImage::StockImage(const StockImage& other) : ImageFile(other), status(other.status), price(other.price), downloadCount(other.downloadCount), isRoyaltyFree(other.isRoyaltyFree) {}
 StockImage::~StockImage() {}
 
@@ -47,6 +49,7 @@ void StockImage::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << author << "\t";
 	ffiles << uploadDate << "\t";
 	ffiles << ownerId << "\t";
+	ffiles << IsAvailableForSale << "\t";
 	ffiles << width << "\t";
 	ffiles << height << "\t";
 	ffiles << static_cast<int>(colorModel) << "\t";

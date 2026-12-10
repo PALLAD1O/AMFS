@@ -8,7 +8,7 @@ protected:
 	int bitrate;
 	std::string genre;
 public:
-	AudioFile(int Id, std::string Title, std::string Author, int FileSize, std::string UploadDate, int OwnerId, int Duration, int Bitrate, std::string Genre);
+	AudioFile(int Id, std::string Title, std::string Author, int FileSize, std::string UploadDate, int OwnerId, bool IsAvailableForSale, int Duration, int Bitrate, std::string Genre);
 	AudioFile(std::string Title, std::string Author, int FileSize, int OwnerId, int Duration, int Bitrate, std::string Genre);
 	AudioFile(const AudioFile& other);
 	~AudioFile();

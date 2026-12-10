@@ -5,13 +5,13 @@ class ExclusiveImage : public ImageFile {
 	int price;
 	int buyerId;
 public:
-	ExclusiveImage(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, int Width, int Height, ColorModel ColorModel, int BuyerId);
+	ExclusiveImage(int Id, std::string Title, std::string Author, int Price, int FileSize, std::string UploadDate, ModerationStatus Status, int OwnerId, bool IsAvailableForSale, int Width, int Height, ColorModel ColorModel, int BuyerId);
 	ExclusiveImage(std::string Title, std::string Author, int Price, int FileSize, int OwnerId, int Width, int Height, ColorModel ColorModel);
 	ExclusiveImage(const ImageFile& baseFile, int Price);
 	ExclusiveImage(const ExclusiveImage& other);
 	~ExclusiveImage();
 
-	ModerationStatus getModerationStatus() const;
+	ModerationStatus getModerationStatus() const override;
 	float getPrice() const override;
 	int getBuyerId() const;
 	LicenseType getLicenseType() const override;

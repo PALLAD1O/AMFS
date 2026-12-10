@@ -2,7 +2,7 @@
 #include "User.h"
 #include "ImageFile.h"
 using namespace std;
-ImageFile::ImageFile(int Id, std::string Title, std::string Author, int FileSize, std::string UploadDate, int OwnerId, int Width, int Height, ColorModel ColorModel) : MediaFile(Id, Title, Author, UploadDate, OwnerId), fileSize(FileSize), width(Width), height(Height), colorModel(ColorModel) {}
+ImageFile::ImageFile(int Id, std::string Title, std::string Author, int FileSize, std::string UploadDate, int OwnerId, bool IsAvailableForSale, int Width, int Height, ColorModel ColorModel) : MediaFile(Id, Title, Author, UploadDate, OwnerId, IsAvailableForSale), fileSize(FileSize), width(Width), height(Height), colorModel(ColorModel) {}
 ImageFile::ImageFile(std::string Title, std::string Author, int FileSize, int OwnerId, int Width, int Height, ColorModel ColorModel) : MediaFile(Title, Author, OwnerId), fileSize(FileSize), width(Width), height(Height), colorModel(ColorModel) {}
 ImageFile::ImageFile(const ImageFile& other) : MediaFile(other), fileSize(other.fileSize), width(other.width), height(other.height), colorModel(other.colorModel) {}
 ImageFile::~ImageFile() {}
