@@ -100,7 +100,7 @@ shared_ptr<MediaFile> MediaFileFabric::createAudioFile(const shared_ptr<User>& u
 			cout << "Введите корректное название: ";
 		}
 	} while (genre == "");
-	int fileSize = duration * bitrate;
+	int fileSize = duration * bitrate * 1024;
 	shared_ptr<AudioFile> audio = make_shared<AudioFile>(title, author, fileSize, user->getUserId(), duration, bitrate, genre);
 	user->getUploadedFiles_ref().push_back(audio);
 	return audio;
@@ -291,7 +291,7 @@ shared_ptr<MediaFile> MediaFileFabric::loadAudioFile(vector<shared_ptr<User>>& u
 	ffiles >> bitrate;
 	ffiles.ignore();
 	getline(ffiles, genre);
-	fileSize = duration * bitrate;
+	fileSize = duration * bitrate * 1024;
 	shared_ptr<AudioFile> audio = make_shared<AudioFile>(id, title, author, fileSize, uploadDate, ownerId, false, duration, bitrate, genre);
 	users[ownerId - 1]->getUploadedFiles_ref().push_back(audio);
 	return audio;
@@ -319,14 +319,14 @@ shared_ptr<MediaFile> MediaFileFabric::loadStockImage(vector<shared_ptr<User>>& 
 	int statusInt, price, downloadCount, isRoyaltyFreeInt;
 	string title, author, uploadDate;
 	ColorModel colorModel;
-	bool IsAvailableForSale;
+	bool isAvailableForSale;
 	ffiles >> id;
 	ffiles.ignore();
 	getline(ffiles, title, '\t');
 	getline(ffiles, author, '\t');
 	getline(ffiles, uploadDate, '\t');
 	ffiles >> ownerId;
-	ffiles >> IsAvailableForSale;
+	ffiles >> isAvailableForSale;
 	ffiles >> width;
 	ffiles >> height;
 	ffiles >> colorModelInt;
@@ -346,7 +346,7 @@ shared_ptr<MediaFile> MediaFileFabric::loadStockImage(vector<shared_ptr<User>>& 
 	if (colorModelInt == 1) colorModelInt = 3;
 	else if (colorModelInt == 2) colorModelInt = 4;
 	fileSize = width * height * colorModelInt;
-	shared_ptr<StockImage> stockImage = make_shared<StockImage>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, IsAvailableForSale, width, height, colorModel, downloadCount, (isRoyaltyFreeInt != 0));
+	shared_ptr<StockImage> stockImage = make_shared<StockImage>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, isAvailableForSale, width, height, colorModel, downloadCount, (isRoyaltyFreeInt != 0));
 	users[ownerId - 1]->getUploadedFiles_ref().push_back(stockImage);
 	return stockImage;
 }
@@ -355,14 +355,14 @@ shared_ptr<MediaFile> MediaFileFabric::loadExclusiveImage(vector<shared_ptr<User
 	int statusInt, price, buyerId;
 	string title, author, uploadDate;
 	ColorModel colorModel;
-	bool IsAvailableForSale;
+	bool isAvailableForSale;
 	ffiles >> id;
 	ffiles.ignore();
 	getline(ffiles, title, '\t');
 	getline(ffiles, author, '\t');
 	getline(ffiles, uploadDate, '\t');
 	ffiles >> ownerId;
-	ffiles >> IsAvailableForSale;
+	ffiles >> isAvailableForSale;
 	ffiles >> width;
 	ffiles >> height;
 	ffiles >> colorModelInt;
@@ -381,7 +381,7 @@ shared_ptr<MediaFile> MediaFileFabric::loadExclusiveImage(vector<shared_ptr<User
 	if (colorModelInt == 1) colorModelInt = 3;
 	else if (colorModelInt == 2) colorModelInt = 4;
 	fileSize = width * height * colorModelInt;
-	shared_ptr<ExclusiveImage> exclusiveImage = make_shared<ExclusiveImage>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, IsAvailableForSale, width, height, colorModel, buyerId);
+	shared_ptr<ExclusiveImage> exclusiveImage = make_shared<ExclusiveImage>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, isAvailableForSale, width, height, colorModel, buyerId);
 	users[ownerId - 1]->getUploadedFiles_ref().push_back(exclusiveImage);
 	return exclusiveImage;
 }
@@ -389,14 +389,14 @@ shared_ptr<MediaFile> MediaFileFabric::loadStockAudio(vector<shared_ptr<User>>& 
 	int id, ownerId, fileSize, duration, bitrate;
 	int statusInt, price, downloadCount, isRoyaltyFreeInt;
 	string title, author, uploadDate, genre;
-	bool IsAvailableForSale;
+	bool isAvailableForSale;
 	ffiles >> id;
 	ffiles.ignore();
 	getline(ffiles, title, '\t');
 	getline(ffiles, author, '\t');
 	getline(ffiles, uploadDate, '\t');
 	ffiles >> ownerId;
-	ffiles >> IsAvailableForSale;
+	ffiles >> isAvailableForSale;
 	ffiles >> duration;
 	ffiles >> bitrate;
 	ffiles.ignore();
@@ -406,8 +406,8 @@ shared_ptr<MediaFile> MediaFileFabric::loadStockAudio(vector<shared_ptr<User>>& 
 	ffiles >> downloadCount;
 	ffiles >> isRoyaltyFreeInt;
 	ffiles.ignore();
-	fileSize = duration * bitrate;
-	shared_ptr<StockAudio> stockAudio = make_shared<StockAudio>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, IsAvailableForSale, duration, bitrate, genre, downloadCount, (isRoyaltyFreeInt != 0));
+	fileSize = duration * bitrate * 1024;
+	shared_ptr<StockAudio> stockAudio = make_shared<StockAudio>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, isAvailableForSale, duration, bitrate, genre, downloadCount, (isRoyaltyFreeInt != 0));
 	users[ownerId - 1]->getUploadedFiles_ref().push_back(stockAudio);
 	return stockAudio;
 }
@@ -415,14 +415,14 @@ shared_ptr<MediaFile> MediaFileFabric::loadExclusiveAudio(vector<shared_ptr<User
 	int id, ownerId, fileSize, duration, bitrate;
 	int statusInt, price, buyerId;
 	string title, author, uploadDate, genre;
-	bool IsAvailableForSale;
+	bool isAvailableForSale;
 	ffiles >> id;
 	ffiles.ignore();
 	getline(ffiles, title, '\t');
 	getline(ffiles, author, '\t');
 	getline(ffiles, uploadDate, '\t');
 	ffiles >> ownerId;
-	ffiles >> IsAvailableForSale;
+	ffiles >> isAvailableForSale;
 	ffiles >> duration;
 	ffiles >> bitrate;
 	ffiles.ignore();
@@ -431,8 +431,8 @@ shared_ptr<MediaFile> MediaFileFabric::loadExclusiveAudio(vector<shared_ptr<User
 	ffiles >> price;
 	ffiles >> buyerId;
 	ffiles.ignore();
-	fileSize = duration * bitrate;
-	shared_ptr<ExclusiveAudio> exclusiveAudio = make_shared<ExclusiveAudio>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, IsAvailableForSale, duration, bitrate, genre, buyerId);
+	fileSize = duration * bitrate * 1024;
+	shared_ptr<ExclusiveAudio> exclusiveAudio = make_shared<ExclusiveAudio>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, isAvailableForSale, duration, bitrate, genre, buyerId);
 	users[ownerId - 1]->getUploadedFiles_ref().push_back(exclusiveAudio);
 	return exclusiveAudio;
 }
@@ -440,14 +440,14 @@ shared_ptr<MediaFile> MediaFileFabric::loadStockVideo(vector<shared_ptr<User>>& 
 	int id, ownerId, fileSize, duration, width, height;
 	int statusInt, price, downloadCount, isRoyaltyFreeInt;
 	string title, author, uploadDate;
-	bool IsAvailableForSale;
+	bool isAvailableForSale;
 	ffiles >> id;
 	ffiles.ignore();
 	getline(ffiles, title, '\t');
 	getline(ffiles, author, '\t');
 	getline(ffiles, uploadDate, '\t');
 	ffiles >> ownerId;
-	ffiles >> IsAvailableForSale;
+	ffiles >> isAvailableForSale;
 	ffiles >> duration;
 	ffiles >> width;
 	ffiles >> height;
@@ -457,7 +457,7 @@ shared_ptr<MediaFile> MediaFileFabric::loadStockVideo(vector<shared_ptr<User>>& 
 	ffiles >> isRoyaltyFreeInt;
 	ffiles.ignore();
 	fileSize = width * height * duration;
-	shared_ptr<StockVideo> stockVideo = make_shared<StockVideo>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, IsAvailableForSale, duration, width, height, downloadCount, (isRoyaltyFreeInt != 0));
+	shared_ptr<StockVideo> stockVideo = make_shared<StockVideo>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, isAvailableForSale, duration, width, height, downloadCount, (isRoyaltyFreeInt != 0));
 	users[ownerId - 1]->getUploadedFiles_ref().push_back(stockVideo);
 	return stockVideo;
 }
@@ -465,14 +465,14 @@ shared_ptr<MediaFile> MediaFileFabric::loadExclusiveVideo(vector<shared_ptr<User
 	int id, ownerId, fileSize, duration, width, height;
 	int statusInt, price, buyerId;
 	string title, author, uploadDate;
-	bool IsAvailableForSale;
+	bool isAvailableForSale;
 	ffiles >> id;
 	ffiles.ignore();
 	getline(ffiles, title, '\t');
 	getline(ffiles, author, '\t');
 	getline(ffiles, uploadDate, '\t');
 	ffiles >> ownerId;
-	ffiles >> IsAvailableForSale;
+	ffiles >> isAvailableForSale;
 	ffiles >> duration;
 	ffiles >> width;
 	ffiles >> height;
@@ -481,7 +481,7 @@ shared_ptr<MediaFile> MediaFileFabric::loadExclusiveVideo(vector<shared_ptr<User
 	ffiles >> buyerId;
 	ffiles.ignore();
 	fileSize = width * height * duration;
-	shared_ptr<ExclusiveVideo> exclusiveVideo = make_shared<ExclusiveVideo>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, IsAvailableForSale, duration, width, height, buyerId);
+	shared_ptr<ExclusiveVideo> exclusiveVideo = make_shared<ExclusiveVideo>(id, title, author, price, fileSize, uploadDate, static_cast<ModerationStatus>(statusInt), ownerId, isAvailableForSale, duration, width, height, buyerId);
 	users[ownerId - 1]->getUploadedFiles_ref().push_back(exclusiveVideo);
 	return exclusiveVideo;
 }

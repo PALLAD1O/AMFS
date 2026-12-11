@@ -4,7 +4,7 @@ using namespace std;
 StockAudio::StockAudio(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, bool IsAvailableForSale, int Duration, int Bitrate, string Genre, int DownloadCount, bool IsRoyaltyFree) : AudioFile(Id, Title, Author, FileSize, UploadDate, OwnerId, IsAvailableForSale, Duration, Bitrate, Genre), status(Status), price(Price), downloadCount(DownloadCount), isRoyaltyFree(IsRoyaltyFree) {}
 StockAudio::StockAudio(string Title, string Author, int Price, int FileSize, int OwnerId, int Duration, int Bitrate, string Genre, bool IsRoyaltyFree) : AudioFile(Title, Author, FileSize, OwnerId, Duration, Bitrate, Genre), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {}
 StockAudio::StockAudio(const AudioFile& baseFile, int Price, bool IsRoyaltyFree) : AudioFile(baseFile), status(ModerationStatus::PENDING), price(Price), downloadCount(0), isRoyaltyFree(IsRoyaltyFree) {
-	IsAvailableForSale = true;
+	isAvailableForSale = true;
 }
 StockAudio::StockAudio(const StockAudio& other) : AudioFile(other), status(other.status), price(other.price), downloadCount(other.downloadCount), isRoyaltyFree(other.isRoyaltyFree) {}
 StockAudio::~StockAudio() {}
@@ -26,17 +26,17 @@ void StockAudio::buyMediaFile(int BuyerId) {
 }
 
 void StockAudio::informationToCheck() const {
-	cout << "Тип: Аудио" << "\n";
-	cout << "Название: " << getTitle() << "\n";
-	cout << "Автор: " << getAuthor() << "\n";
-	cout << "Дата загрузки: " << getUploadDate() << "\n";
-	cout << "ID владельца: " << getOwnerId() << "\n";
+	cout << "Тип:              Аудио" << "\n";
+	cout << "Название:         " << getTitle() << "\n";
+	cout << "Автор:            " << getAuthor() << "\n";
+	cout << "Дата загрузки:    " << getUploadDate() << "\n";
+	cout << "ID владельца:     " << getOwnerId() << "\n";
 	cout << "Длительность (с): " << getDuration() << "\n";
 	cout << "Битрейт (Кбит/с): " << getBitrate() << "\n";
-	cout << "Размер (Мб): " << getFileSize() << "\n";
-	cout << "Жанр: " << getGenre() << "\n";
-	cout << "Тип лицензии по кругу лиц: Стоковая" << "\n";
-	cout << "Цена (BYN): " << getPrice() << "\n";
+	cout << "Размер (Мб):      " << getFileSize() << "\n";
+	cout << "Жанр:             " << getGenre() << "\n";
+	cout << "Тип лицензии:     Стоковая" << "\n";
+	cout << "Цена (руб):       " << getPrice() << "\n";
 }
 
 void StockAudio::saveMediaFileToFile(ofstream& ffiles) const {
@@ -46,7 +46,7 @@ void StockAudio::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << author << "\t";
 	ffiles << uploadDate << "\t";
 	ffiles << ownerId << "\t";
-	ffiles << IsAvailableForSale << "\t";
+	ffiles << isAvailableForSale << "\t";
 	ffiles << duration << "\t";
 	ffiles << bitrate << "\t";
 	ffiles << genre << "\t";

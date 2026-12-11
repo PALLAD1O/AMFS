@@ -13,7 +13,7 @@ protected:
 	std::string author;
 	std::string uploadDate;
 	int ownerId;
-	bool IsAvailableForSale;
+	bool isAvailableForSale;
 public:
 	MediaFile();
 	MediaFile(int Id, std::string Title, std::string Author, std::string UploadDate, int OwnerId, bool IsAvailableForSale);

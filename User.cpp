@@ -12,7 +12,8 @@ string cinPassword();
 int logInOrSignUp();
 void wait();
 string toLower(string str);
-static bool compareDates(const string& date1, const string& date2) {
+string getCurrentDate();
+bool compareDates(const string& date1, const string& date2) {
 	int day1 = stoi(date1.substr(0, 2));
 	int month1 = stoi(date1.substr(3, 2));
 	int year1 = stoi(date1.substr(6, 4));
@@ -24,6 +25,19 @@ static bool compareDates(const string& date1, const string& date2) {
 	if (year1 != year2) return (year1 < year2) ? false : true;
 	if (month1 != month2) return (month1 < month2) ? false : true;
 	if (day1 != day2) return (day1 < day2) ? false : true;
+	return true;
+}
+bool isDateValid(string& date) {
+	if (date.size() != 10 || date[2] != '.' || date[5] != '.') return false;
+	if (!isdigit(date[0]) || !isdigit(date[1]) || !isdigit(date[3]) || !isdigit(date[4]) || !isdigit(date[6]) || !isdigit(date[7]) || !isdigit(date[8]) || !isdigit(date[9])) return false;
+	int day = stoi(date.substr(0, 2));
+	int month = stoi(date.substr(3, 5));
+	int year = stoi(date.substr(7, 10));
+	if (day < 1 || day > 31 || month < 1 ||  month > 12) return false;
+	if ((month == 4 || month == 6 || month == 9 || month == 11) && day > 30) return false;
+	if (month == 2 && day > 29) return false;
+	if (month == 2 && year % 4 != 0 && day > 28) return false;
+	if (compareDates(date, getCurrentDate())) return false;
 	return true;
 }
 
@@ -306,13 +320,17 @@ bool User::userProfile(vector<shared_ptr<User>>& users) {
 
 int User::viewUploadedFiles(bool canel) const {
 	int k = 0;
-	cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
-	cout << left << "|" << setw(66) << /* 43 пробела */ "                                           Все файлы пользователя " << setw(66) << login << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
-	cout << left << "|" << setw(5) << "Номер" << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(32) << /* 12 пробелов */ "            Название" << "|" << setw(32) << /* 13 пробелов */ "             Автор" << "|" << setw(10) << "Размер, Мб" << "|" << setw(12) << "    Дата    " << "|" << setw(12) << "  Продажа   " << "|" << setw(10) << "Цена, руб." << "|" << setw(7) << "Продано" << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	cout << setfill('-') << "+" << setw(145) << "+" << "\n" << setfill(' ');
+	cout << left << "|" << setw(72) << /* 49 пробелов */ "                                                 Все файлы пользователя " << setw(72) << login << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(12) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	cout << left << "|" << setw(5) << "Номер" << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(11) << /* 4 пробела */ "    Тип" << "|" << setw(32) << /* 12 пробелов */ "            Название" << "|" << setw(32) << /* 13 пробелов */ "             Автор" << "|" << setw(10) << "Размер, Мб" << "|" << setw(12) << "    Дата    " << "|" << setw(12) << "  Продажа   " << "|" << setw(10) << "Цена, руб." << "|" << setw(7) << "Продано" << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(12) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	for (shared_ptr<MediaFile> uploadedFile : uploadedFiles) {
-		cout << left << "|" << setw(5) << ++k << "|" << setw(4) << uploadedFile->getId() << "|" << setw(32) << uploadedFile->getTitle() << "|" << setw(32) << uploadedFile->getAuthor() << "|" << setw(10) << uploadedFile->getFileSize() << "|" << setw(12) << uploadedFile->getUploadDate() << "|";
+		cout << left << "|" << setw(5) << ++k << "|" << setw(4) << uploadedFile->getId() << "|";
+		if (uploadedFile->getMediaType() == MediaType::IMAGE) cout << setw(11) << "Изображение" << "|";
+		else if (uploadedFile->getMediaType() == MediaType::AUDIO) cout << setw(11) << /* 3 пробела */ "   Аудио" << "|";
+		else if (uploadedFile->getMediaType() == MediaType::VIDEO) cout << setw(11) << /* 3 пробела */ "   Видео" << "|";
+		cout << setw(32) << uploadedFile->getTitle() << "|" << setw(32) << uploadedFile->getAuthor() << "|" << setw(10) << uploadedFile->getFileSize() << "|" << setw(12) << uploadedFile->getUploadDate() << "|";
 		if (!uploadedFile->getIsAvailableForSale()) cout << setw(12) << "Не продаётся" << "|";
 		else if (uploadedFile->getLicenseType() == LicenseType::STOCK) cout << setw(12) << "    Сток    " << "|";
 		else if (uploadedFile->getLicenseType() == LicenseType::EXCLUSIVE) cout << setw(12) << " Эксклюзив  " << "|";
@@ -321,24 +339,28 @@ int User::viewUploadedFiles(bool canel) const {
 		cout << setw(7) << uploadedFile->getSoldMediaFileCount() << "|" << "\n" << right;
 	}
 	if (k == 0) {
-		cout << left << "|" << setw(132) << "Нет ни одного загруженного файла" << "|" << "\n" << right;
-		cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
-	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+		cout << left << "|" << setw(144) << "Каталог пуст" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(145) << "+" << "\n" << setfill(' ');
+	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(12) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	if (canel) {
-		cout << left << "|" << setw(5) << "  0  " << "|" << setw(126) << "Отмена" << "|" << "\n" << right;
-		cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
+		cout << left << "|" << setw(5) << "  0  " << "|" << setw(138) << "Отмена" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(145) << "+" << "\n" << setfill(' ');
 	}
 	return k;
 }
 int User::filesTable(vector<shared_ptr<MediaFile>>& files, bool canel) const {
 	int k = 0;
-	cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
-	cout << left << "|" << setw(132) << /* 58 пробелов */ "                                                          Файлы в каталоге" << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
-	cout << left << "|" << setw(5) << "Номер" << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(32) << /* 12 пробелов */ "            Название" << "|" << setw(32) << /* 13 пробелов */ "             Автор" << "|" << setw(10) << "Размер, Мб" << "|" << setw(12) << "    Дата    " << "|" << setw(12) << "  Продажа   " << "|" << setw(10) << "Цена, руб." << "|" << setw(7) << "Продано" << "|" << "\n" << right;
-	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	cout << setfill('-') << "+" << setw(145) << "+" << "\n" << setfill(' ');
+	cout << left << "|" << setw(144) << /* 64 пробела */ "                                                                Файлы в каталоге" << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(12) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+	cout << left << "|" << setw(5) << "Номер" << "|" << setw(4) << /* по 1 пробелу */ " ID " << "|" << setw(11) << /* 4 пробела */ "    Тип" << "|" << setw(32) << /* 12 пробелов */ "            Название" << "|" << setw(32) << /* 13 пробелов */ "             Автор" << "|" << setw(10) << "Размер, Мб" << "|" << setw(12) << "    Дата    " << "|" << setw(12) << "  Продажа   " << "|" << setw(10) << "Цена, руб." << "|" << setw(7) << "Продано" << "|" << "\n" << right;
+	cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(12) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	for (shared_ptr<MediaFile> file : files) {
-		cout << left << "|" << setw(5) << ++k << "|" << setw(4) << file->getId() << "|" << setw(32) << file->getTitle() << "|" << setw(32) << file->getAuthor() << "|" << setw(10) << file->getFileSize() << "|" << setw(12) << file->getUploadDate() << "|";
+		cout << left << "|" << setw(5) << ++k << "|" << setw(4) << file->getId() << "|";
+		if (file->getMediaType() == MediaType::IMAGE) cout << setw(11) << "Изображение" << "|";
+		else if (file->getMediaType() == MediaType::AUDIO) cout << setw(11) << /* 3 пробела */ "   Аудио" << "|";
+		else if (file->getMediaType() == MediaType::VIDEO) cout << setw(11) << /* 3 пробела */ "   Видео" << "|";
+		cout << setw(32) << file->getTitle() << "|" << setw(32) << file->getAuthor() << "|" << setw(10) << file->getFileSize() << "|" << setw(12) << file->getUploadDate() << "|";
 		if (!file->getIsAvailableForSale()) cout << setw(12) << "Не продаётся" << "|";
 		else if (file->getLicenseType() == LicenseType::STOCK) cout << setw(12) << "    Сток    " << "|";
 		else if (file->getLicenseType() == LicenseType::EXCLUSIVE) cout << setw(12) << " Эксклюзив  " << "|";
@@ -347,12 +369,12 @@ int User::filesTable(vector<shared_ptr<MediaFile>>& files, bool canel) const {
 		cout << setw(7) << file->getSoldMediaFileCount() << "|" << "\n" << right;
 	}
 	if (k == 0) {
-		cout << left << "|" << setw(132) << "Каталог пуст" << "|" << "\n" << right;
-		cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
-	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
+		cout << left << "|" << setw(144) << "Каталог пуст" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(145) << "+" << "\n" << setfill(' ');
+	} else cout << setfill('-') << "+" << setw(6) << "+" << setw(5) << "+" << setw(12) << "+" << setw(33) << "+" << setw(33) << "+" << setw(11) << "+" << setw(13) << "+" << setw(13) << "+" << setw(11) << "+" << setw(8) << "+" << "\n" << setfill(' ');
 	if (canel) {
-		cout << left << "|" << setw(5) << "  0  " << "|" << setw(126) << "Отмена" << "|" << "\n" << right;
-		cout << setfill('-') << "+" << setw(133) << "+" << "\n" << setfill(' ');
+		cout << left << "|" << setw(5) << "  0  " << "|" << setw(138) << "Отмена" << "|" << "\n" << right;
+		cout << setfill('-') << "+" << setw(145) << "+" << "\n" << setfill(' ');
 	}
 	return k;
 }
@@ -376,7 +398,7 @@ shared_ptr<MediaFile> User::saleMediaFile() {
 	else if (uploadedFiles[sw - 1]->getLicenseType() == LicenseType::EXCLUSIVE && uploadedFiles[sw - 1]->getSoldMediaFileCount() == 1) {
 		cout << "Этот медиафайл больше нельзя продавать!\n";
 		return nullptr;
-	}
+	} else uploadedFiles[sw - 1]->setIsAvailableForSale(true);
 	return uploadedFiles[sw - 1];
 }
 void User::delistMediaFile() {
@@ -397,14 +419,12 @@ void User::delistMediaFile() {
 	cin.ignore();
 	if (sw == 0) {
 		cout << "Вы отменили выбор!\n";
-		wait();
 		return;
 	}
 	shared_ptr<MediaFile> selectedFile = listedFiles[sw - 1];
 	selectedFile->setIsAvailableForSale(false);
-	cout << "Файл '" << selectedFile->getTitle() << "' успешно снят с продажи.\n";
+	cout << "Файл снят с продажи.\n";
 	cout << "Он остался в вашем профиле, но больше не отображается в общем каталоге.\n";
-	wait();
 	return;
 }
 void User::buyMediaFile(vector<shared_ptr<MediaFile>>& catalog, vector<shared_ptr<User>>& users, vector<shared_ptr<Purchase>>& purchases) {
@@ -439,16 +459,15 @@ void User::buyMediaFile(vector<shared_ptr<MediaFile>>& catalog, vector<shared_pt
 		selectedFile->buyMediaFile(userId);
 		purchasedFiles.push_back(selectedFile);
 		purchases.push_back(make_shared<Purchase>(userId, selectedFile->getId(), license, priceInCents));
-		if (license == LicenseType::EXCLUSIVE) {
-			catalog.erase(catalog.begin() + (sw - 1));
-		}
-		cout << "Медиафайл успешно приобретён!\n";
+		if (license == LicenseType::EXCLUSIVE) catalog.erase(catalog.begin() + (sw - 1));
+		cout << "Вы приобрели медиафайл!\n";
+		selectedFile->informationToCheck();
 	}
 }
 
 void User::editMediaFile() {
 	vector<shared_ptr<MediaFile>> editableFiles;
-	for (const shared_ptr<MediaFile>& file : uploadedFiles) if (file->getOwnerId() == this->userId && file->getLicenseType() == LicenseType::NULLTYPE) editableFiles.push_back(file);
+	for (const shared_ptr<MediaFile>& file : uploadedFiles) if (!file->getIsAvailableForSale()) editableFiles.push_back(file);
 	system("cls");
 	int sw, filesCount = filesTable(editableFiles, true);
 	cout << "Выберите номер медиафайла для редактирования: ";
@@ -492,6 +511,7 @@ void User::editMediaFile() {
 				if (newTitle == "") cout << "Название не может быть пустым!\n";
 			} while (newTitle == "");
 			imageFile->setTitle(newTitle);
+			imageFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 2:
@@ -503,6 +523,7 @@ void User::editMediaFile() {
 				if (newAuthor == "") cout << "Имя автора не может быть пустым!\n";
 			} while (newAuthor == "");
 			imageFile->setAuthor(newAuthor);
+			imageFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 3:
@@ -517,6 +538,7 @@ void User::editMediaFile() {
 			imageFile->setWidth(newWidth);
 			int colorModelInt = (imageFile->getColorModel() == ColorModel::CMYK) ? 4 : 3;
 			imageFile->setFileSize(newWidth * imageFile->getHeight() * colorModelInt);
+			imageFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 4:
@@ -531,6 +553,7 @@ void User::editMediaFile() {
 			imageFile->setHeight(newHeight);
 			int colorModelInt = (imageFile->getColorModel() == ColorModel::CMYK) ? 4 : 3;
 			imageFile->setFileSize(imageFile->getWidth() * newHeight * colorModelInt);
+			imageFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 5:
@@ -555,6 +578,7 @@ void User::editMediaFile() {
 			imageFile->setColorModel(newColorModel);
 			int multiplier = (colorModelInt == 1) ? 3 : (colorModelInt == 2) ? 4 : 3;
 			imageFile->setFileSize(imageFile->getWidth() * imageFile->getHeight() * multiplier);
+			imageFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		}
@@ -584,6 +608,7 @@ void User::editMediaFile() {
 				if (newTitle == "") cout << "Название не может быть пустым!\n";
 			} while (newTitle == "");
 			audioFile->setTitle(newTitle);
+			audioFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 2:
@@ -595,6 +620,7 @@ void User::editMediaFile() {
 				if (newAuthor == "") cout << "Имя автора не может быть пустым!\n";
 			} while (newAuthor == "");
 			audioFile->setAuthor(newAuthor);
+			audioFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 3:
@@ -608,6 +634,7 @@ void User::editMediaFile() {
 			}
 			audioFile->setDuration(newDuration);
 			audioFile->setFileSize(newDuration * audioFile->getBitrate());
+			audioFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 4:
@@ -621,6 +648,7 @@ void User::editMediaFile() {
 			}
 			audioFile->setBitrate(newBitrate);
 			audioFile->setFileSize(audioFile->getDuration() * newBitrate);
+			audioFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 5:
@@ -632,6 +660,7 @@ void User::editMediaFile() {
 				if (newGenre == "") cout << "Жанр не может быть пустым!\n";
 			} while (newGenre == "");
 			audioFile->setGenre(newGenre);
+			audioFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		}
@@ -661,6 +690,7 @@ void User::editMediaFile() {
 				if (newTitle == "") cout << "Название не может быть пустым!\n";
 			} while (newTitle == "");
 			videoFile->setTitle(newTitle);
+			videoFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 2:
@@ -672,6 +702,7 @@ void User::editMediaFile() {
 				if (newAuthor == "") cout << "Имя автора не может быть пустым!\n";
 			} while (newAuthor == "");
 			videoFile->setAuthor(newAuthor);
+			videoFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 3:
@@ -685,6 +716,7 @@ void User::editMediaFile() {
 			}
 			videoFile->setDuration(newDuration);
 			videoFile->setFileSize(videoFile->getWidth() * videoFile->getHeight() * newDuration);
+			videoFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 4:
@@ -698,6 +730,7 @@ void User::editMediaFile() {
 			}
 			videoFile->setWidth(newWidth);
 			videoFile->setFileSize(newWidth * videoFile->getHeight() * videoFile->getDuration());
+			videoFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		case 5:
@@ -711,6 +744,7 @@ void User::editMediaFile() {
 			}
 			videoFile->setHeight(newHeight);
 			videoFile->setFileSize(videoFile->getWidth() * newHeight * videoFile->getDuration());
+			videoFile->setModerationStatus(ModerationStatus::NULLSTATUS);
 			break;
 		}
 		}
@@ -719,7 +753,7 @@ void User::editMediaFile() {
 }
 void User::deleteUploadedFile() {
 	vector<shared_ptr<MediaFile>> deletableFiles;
-	for (const shared_ptr<MediaFile>& file : uploadedFiles) if (file->getOwnerId() == this->userId && file->getLicenseType() == LicenseType::NULLTYPE) deletableFiles.push_back(file);
+	for (const shared_ptr<MediaFile>& file : uploadedFiles) if (!file->getIsAvailableForSale()) deletableFiles.push_back(file);
 	system("cls");
 	int choice, filesCount = filesTable(deletableFiles);
 	cout << "Выберите номер файла для удаления: ";
@@ -751,7 +785,7 @@ void User::deleteUploadedFile() {
 			break;
 		}
 	}
-	cout << "Файл успешно удалён!\n";
+	cout << "Файл удалён!\n";
 }
 void User::deletePurchasedFile(vector<shared_ptr<Purchase>>& allPurchases) {
 	if (purchasedFiles.empty()) {
@@ -795,7 +829,7 @@ void User::deletePurchasedFile(vector<shared_ptr<Purchase>>& allPurchases) {
 			break;
 		}
 	}
-	cout << "Файл успешно удалён из купленных!\n";
+	cout << "Файл удалён из купленных!\n";
 }
 void User::searchFiles(const vector<shared_ptr<MediaFile>>& files) {
 	vector<shared_ptr<MediaFile>> results;
@@ -804,6 +838,7 @@ void User::searchFiles(const vector<shared_ptr<MediaFile>>& files) {
 		return;
 	}
 	int searchType;
+	system("cls");
 	cout << "По какому полю выполнить поиск?\n";
 	cout << "\t1. По названию\n";
 	cout << "\t2. По автору\n";
@@ -849,6 +884,10 @@ void User::searchFiles(const vector<shared_ptr<MediaFile>>& files) {
 		string query;
 		cout << "Введите дату загрузки (ДД.ММ.ГГГГ): ";
 		getline(cin, query);
+		if (!isDateValid(query)) {
+			cout << "Неверный формат даты!\n";
+			break;
+		}
 		for (int i = 0; i < files.size(); ++i) if (files[i]->getUploadDate() == query) results.push_back(files[i]);
 		break;
 	}
@@ -901,6 +940,7 @@ void User::sortFiles(const vector<shared_ptr<MediaFile>>& files) {
 	}
 	vector<shared_ptr<MediaFile>> sortedFiles = files;
 	int sortField;
+	system("cls");
 	cout << "По какому полю выполнить сортировку?\n";
 	cout << "\t1. По названию\n";
 	cout << "\t2. По автору\n";
@@ -917,6 +957,7 @@ void User::sortFiles(const vector<shared_ptr<MediaFile>>& files) {
 	cin.ignore();
 	if (sortField == 0) return;
 	int direction;
+	system("cls");
 	cout << "Выберите направление сортировки:\n";
 	cout << "\t1. По возрастанию\n";
 	cout << "\t2. По убыванию\n";
@@ -964,11 +1005,16 @@ void User::sortFiles(const vector<shared_ptr<MediaFile>>& files) {
 	return;
 }
 void User::filterFiles(const vector<shared_ptr<MediaFile>>& files) {
+	if (files.empty()) {
+		cout << "Нет файлов для сортировки!\n";
+		return;
+	}
 	int filterType;
+	system("cls");
 	cout << "По какому критерию выполнить фильтрацию?\n";
 	cout << "\t1. По цене (не выше указанной)\n";
 	cout << "\t2. По размеру файла (не выше указанного)\n";
-	cout << "\t3. По дате загрузки (не позже указанной)\n";
+	cout << "\t3. По дате загрузки (не старше указанной)\n";
 	cout << "\t0. Отмена\n";
 	cout << "Ваш выбор: ";
 	while (!(cin >> filterType) || filterType < 0 || filterType > 3 || cin.peek() != '\n') {
@@ -1011,6 +1057,10 @@ void User::filterFiles(const vector<shared_ptr<MediaFile>>& files) {
 		string maxDate;
 		cout << "Введите максимальную дату загрузки (ДД.ММ.ГГГГ): ";
 		getline(cin, maxDate);
+		if (!isDateValid(maxDate)) {
+			cout << "Неверный формат даты!\n";
+			break;
+		}
 		copy_if(files.begin(), files.end(), back_inserter(filteredFiles), [maxDate](const shared_ptr<MediaFile>& file) { return compareDates(file->getUploadDate(), maxDate); });
 		break;
 	}
@@ -1028,7 +1078,7 @@ void User::saveUsersToFile(const std::vector<std::shared_ptr<User>>& users, cons
 		fusers << user->getUserId() << "\t";
 		fusers << user->getLogin() << "\t";
 		fusers << user->getPassword() << "\t";
-		fusers << user->getBalance() << "\t";
+		fusers << user->getBalance() * 100 << "\t";
 		fusers << user->getSoldFilesCount() << "\t";
 		fusers << user->getIsBlocked() << "\n";
 	}

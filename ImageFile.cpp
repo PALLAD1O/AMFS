@@ -8,7 +8,7 @@ ImageFile::ImageFile(const ImageFile& other) : MediaFile(other), fileSize(other.
 ImageFile::~ImageFile() {}
 
 float ImageFile::getPrice() const { return -1; }
-float ImageFile::getFileSize() const { return round(fileSize / 10.24) / 100.0; }
+float ImageFile::getFileSize() const { return round(fileSize / 10485.76) / 100.0; }
 int ImageFile::getWidth() const { return width; }
 int ImageFile::getHeight() const { return height; }
 ColorModel ImageFile::getColorModel() const { return colorModel; }

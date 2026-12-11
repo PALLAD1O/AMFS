@@ -8,7 +8,7 @@ AudioFile::AudioFile(const AudioFile& other) : MediaFile(other), fileSize(other.
 AudioFile::~AudioFile() {}
 
 float AudioFile::getPrice() const { return -1; }
-float AudioFile::getFileSize() const { return round(fileSize / 10.24) / 100.0; }
+float AudioFile::getFileSize() const { return round(fileSize / 10485.76) / 100.0; }
 int AudioFile::getDuration() const { return duration; }
 int AudioFile::getBitrate() const { return bitrate; }
 string AudioFile::getGenre() const { return genre; }
@@ -40,5 +40,5 @@ void AudioFile::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << ownerId << "\t";
 	ffiles << duration << "\t";
 	ffiles << bitrate << "\t";
-	ffiles << genre << "\t";
+	ffiles << genre << "\n";
 }

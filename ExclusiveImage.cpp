@@ -4,7 +4,7 @@ using namespace std;
 ExclusiveImage::ExclusiveImage(int Id, string Title, string Author, int Price, int FileSize, string UploadDate, ModerationStatus Status, int OwnerId, bool IsAvailableForSale, int Width, int Height, ColorModel ColorModel, int BuyerId) : ImageFile(Id, Title, Author, FileSize, UploadDate, OwnerId, IsAvailableForSale, Width, Height, ColorModel), status(Status), price(Price), buyerId(BuyerId) {}
 ExclusiveImage::ExclusiveImage(string Title, string Author, int Price, int FileSize, int OwnerId, int Width, int Height, ColorModel ColorModel) : ImageFile(Title, Author, FileSize, OwnerId, Width, Height, ColorModel), status(ModerationStatus::PENDING), price(Price), buyerId(0) {}
 ExclusiveImage::ExclusiveImage(const ImageFile& baseFile, int Price) : ImageFile(baseFile), status(ModerationStatus::PENDING), price(Price), buyerId(0) {
-	IsAvailableForSale = true;
+	isAvailableForSale = true;
 }
 ExclusiveImage::ExclusiveImage(const ExclusiveImage& other) : ImageFile(other), status(other.status), price(other.price), buyerId(other.buyerId) {}
 ExclusiveImage::~ExclusiveImage() {}
@@ -24,24 +24,24 @@ void ExclusiveImage::setBuyerId(int BuyerId) { buyerId = BuyerId; }
 
 void ExclusiveImage::buyMediaFile(int BuyerId) {
 	setBuyerId(BuyerId);
-	IsAvailableForSale = false;
+	isAvailableForSale = false;
 }
 
 void ExclusiveImage::informationToCheck() const {
-	cout << "Тип: Изображение" << "\n";
-	cout << "Название: " << getTitle() << "\n";
-	cout << "Автор: " << getAuthor() << "\n";
-	cout << "Дата загрузки: " << getUploadDate() << "\n";
-	cout << "ID владельца: " << getOwnerId() << "\n";
-	cout << "Ширина (px): " << getWidth() << "\n";
-	cout << "Высота (px): " << getHeight() << "\n";
-	cout << "Цветовая модель: ";
+	cout << "Тип:              Изображение" << "\n";
+	cout << "Название:         " << getTitle() << "\n";
+	cout << "Автор:            " << getAuthor() << "\n";
+	cout << "Дата загрузки:    " << getUploadDate() << "\n";
+	cout << "ID владельца:     " << getOwnerId() << "\n";
+	cout << "Ширина (px):      " << getWidth() << "\n";
+	cout << "Высота (px):      " << getHeight() << "\n";
+	cout << "Цветовая модель:  ";
 	if (getColorModel() == ColorModel::RGB) cout << "RGB\n";
 	else if (getColorModel() == ColorModel::CMYK) cout << "CMYK\n";
 	else if (getColorModel() == ColorModel::HSBHSV) cout << "HSB/HSV\n";
-	cout << "Размер (Мб): " << getFileSize() << "\n";
-	cout << "Тип лицензии по кругу лиц: Эксклюзивная" << "\n";
-	cout << "Цена (BYN): " << getPrice() << "\n";
+	cout << "Размер (Мб):      " << getFileSize() << "\n";
+	cout << "Тип лицензии:     Эксклюзивная" << "\n";
+	cout << "Цена (руб):       " << getPrice() << "\n";
 }
 
 void ExclusiveImage::saveMediaFileToFile(ofstream& ffiles) const {
@@ -51,7 +51,7 @@ void ExclusiveImage::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << author << "\t";
 	ffiles << uploadDate << "\t";
 	ffiles << ownerId << "\t";
-	ffiles << IsAvailableForSale << "\t";
+	ffiles << isAvailableForSale << "\t";
 	ffiles << width << "\t";
 	ffiles << height << "\t";
 	ffiles << static_cast<int>(colorModel) << "\t";

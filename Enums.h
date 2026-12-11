@@ -16,7 +16,7 @@ enum class MediaType {
     VIDEO
 };
 enum class ColorModel {
-    RGB,
+    RGB = 1,
     CMYK,
     HSBHSV
 };

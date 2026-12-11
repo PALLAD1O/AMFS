@@ -13,7 +13,7 @@ private:
 	std::string message;
 public:
 	explicit InsufficientFundsException(const std::string& msg) : message(msg) {}
-	const char* what() const noexcept override { return message.c_str(); }
+	const char* what() const override { return message.c_str(); }
 };
 class User {
 	inline static int usersCount = 0;

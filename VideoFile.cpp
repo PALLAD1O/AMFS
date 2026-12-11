@@ -8,7 +8,7 @@ VideoFile::VideoFile(const VideoFile& other) : MediaFile(other), fileSize(other.
 VideoFile::~VideoFile() {}
 
 float VideoFile::getPrice() const { return -1; }
-float VideoFile::getFileSize() const { return round(fileSize / 10.24) / 100.0; }
+float VideoFile::getFileSize() const { return round(fileSize / 10485.76) / 100.0; }
 int VideoFile::getDuration() const { return duration; }
 int VideoFile::getWidth() const { return width; }
 int VideoFile::getHeight() const { return height; }
@@ -40,5 +40,5 @@ void VideoFile::saveMediaFileToFile(ofstream& ffiles) const {
 	ffiles << ownerId << "\t";
 	ffiles << duration << "\t";
 	ffiles << width << "\t";
-	ffiles << height << "\t";
+	ffiles << height << "\n";
 }

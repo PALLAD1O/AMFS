@@ -222,6 +222,7 @@ static int viewMenu() {
 int main() {
 	SetConsoleCP(1251);
 	SetConsoleOutputCP(1251);
+	setlocale(LC_ALL, "Russian");
 	/* Строки со всеми файлами */
 	filesystem::path directory = "C:\\AMFS";
 	filesystem::path fkeyname = "C:\\AMFS\\key.dat";
@@ -548,7 +549,6 @@ int main() {
 							break;
 						}
 					} while (cont);
-
 					break;
 				}
 				case 4: /* Выставить файл на продажу */
@@ -624,8 +624,6 @@ int main() {
 					} while (cont1);
 					break;
 				}
-					wait();
-					break;
 				case 0:	/* Выход из аккаунта пользователя */
 					currentUser = nullptr;
 					cout << "Вы вышли из аккаунта!\n";
